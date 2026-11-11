@@ -1,0 +1,11 @@
+node_modules
+pnpm-lock.yaml
+dist
+coverage
+.expo
+.turbo
+.vercel
+apps/api/**/bin
+apps/api/**/obj
+packages/api-client/src/generated
+
