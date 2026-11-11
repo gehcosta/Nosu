@@ -1,0 +1,42 @@
+# AGENTS.md — apps/app (Expo + React Native Web)
+
+Regras para trabalhar no front-end. Complementa o `AGENTS.md` da raiz. Referência completa: `docs/architecture/frontend.md`.
+
+> **Status:** esqueleto ainda não criado (branch planejada `feat/app-skeleton`). Ao criá-lo, use `create-expo-app` com template TypeScript + Expo Router e siga a estrutura abaixo.
+
+## Estrutura
+
+```
+apps/app/
+├── app/                # rotas Expo Router: (auth), (onboarding), (app)
+├── src/features/<f>/   # components, hooks, schemas
+├── src/components/     # compartilhados do app
+├── src/lib/            # api-client, auth, i18n, query-client
+├── src/stores/         # Zustand
+├── src/locales/pt-BR/  # traduções
+└── src/theme/
+```
+
+## Regras
+
+1. **Multiplataforma sempre**: primitivas RN (`View`, `Text`, `Pressable`); código específico em `.web.tsx` / `.native.tsx`. Nada de elementos HTML diretos.
+2. **Rotas finas**: arquivos em `app/` só montam telas a partir de `src/features`.
+3. **Dados do servidor** apenas via `packages/api-client` (gerado — não editar) + TanStack Query. Sem `fetch` solto.
+4. **Estado global** mínimo em Zustand (sessão, residência ativa, preferências).
+5. **Formulários** com React Hook Form + Zod.
+6. **Estilo** com NativeWind e tokens do tema; mobile-first (360 px) com breakpoints.
+7. **i18n obrigatório**: nenhuma string de UI hardcoded; pt-BR em `src/locales/pt-BR`.
+8. **Acessibilidade**: `accessibilityRole`/`accessibilityLabel`, alvos ≥ 44 px, contraste AA.
+9. **Updates otimistas** para curtir/concluir; rollback e feedback em erro.
+10. **Tokens**: access token em memória; nunca em `localStorage`. Nativo: `expo-secure-store`.
+
+## Comandos
+
+```powershell
+pnpm --filter app dev        # Expo dev server (w = web)
+pnpm --filter app lint
+pnpm --filter app typecheck
+pnpm --filter app test
+pnpm --filter app build      # export web para a Vercel (dist/)
+```
+
