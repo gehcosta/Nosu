@@ -1,0 +1,59 @@
+# ---------- OS / Editors ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ---------- Environment / Secrets ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+appsettings.*.local.json
+
+# ---------- Node / pnpm / Turborepo ----------
+node_modules/
+.pnpm-store/
+.turbo/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+coverage/
+
+# ---------- Expo / React Native ----------
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+ios/
+android/
+
+# ---------- Vercel ----------
+.vercel/
+
+# ---------- .NET ----------
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.rsuser
+.vs/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+artifacts/
+
