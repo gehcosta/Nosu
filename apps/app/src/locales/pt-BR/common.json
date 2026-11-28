@@ -1,0 +1,65 @@
+{
+  "app": {
+    "brand": "Nōsu",
+    "tagline": "Nossa casa. Nossa responsabilidade."
+  },
+  "nav": {
+    "dashboard": "Início",
+    "chores": "Tarefas",
+    "settings": "Configurações",
+    "navigationLabel": "Navegação principal"
+  },
+  "auth": {
+    "signInTitle": "Entrar no Nōsu",
+    "signInSubtitle": "Acesse sua conta para acompanhar as tarefas e a rotina da sua residência.",
+    "signUpTitle": "Criar conta",
+    "signUpSubtitle": "Cadastre-se para criar uma residência ou aceitar o convite de um morador.",
+    "forgotPasswordTitle": "Recuperar senha",
+    "forgotPasswordSubtitle": "Informe seu e-mail para receber o link de redefinição de senha.",
+    "emailLabel": "E-mail",
+    "emailPlaceholder": "voce@exemplo.com",
+    "passwordLabel": "Senha",
+    "passwordPlaceholder": "Mínimo de 8 caracteres",
+    "nameLabel": "Nome de exibição",
+    "namePlaceholder": "Como os moradores chamam você",
+    "signInAction": "Entrar",
+    "signUpAction": "Cadastrar",
+    "sendRecoveryAction": "Enviar instruções",
+    "goToSignUp": "Ainda não tem conta? Cadastre-se",
+    "goToSignIn": "Já possui conta? Entrar",
+    "goToForgotPassword": "Esqueci minha senha",
+    "validation": {
+      "invalidEmail": "Informe um endereço de e-mail válido.",
+      "passwordTooShort": "A senha deve ter pelo menos 8 caracteres.",
+      "nameRequired": "Informe seu nome de exibição."
+    }
+  },
+  "onboarding": {
+    "title": "Bem-vindo à sua residência",
+    "subtitle": "Crie uma nova residência ou entre com o código de convite compartilhado por outro morador.",
+    "createHouseholdAction": "Criar residência",
+    "joinHouseholdAction": "Entrar com convite"
+  },
+  "dashboard": {
+    "title": "Visão geral da residência",
+    "subtitle": "Acompanhe as ocorrências da tarefa do dia, curtidas e novidades dos moradores.",
+    "apiStatusTitle": "Conexão com a API",
+    "apiOnline": "API operacional ({{version}})",
+    "apiChecking": "Verificando disponibilidade da API…",
+    "apiOffline": "API local desconectada no momento",
+    "quickActionsTitle": "Primeiros passos",
+    "openSignIn": "Ir para tela de login",
+    "openOnboarding": "Configurar residência"
+  },
+  "chores": {
+    "title": "Tarefas domésticas",
+    "subtitle": "Organize tarefas recorrentes, conclua ocorrências e reconheça os moradores com curtidas e comentários.",
+    "emptyState": "Nenhuma ocorrência da tarefa cadastrada nesta residência ainda."
+  },
+  "settings": {
+    "title": "Configurações da residência",
+    "subtitle": "Gerencie fuso horário, moeda padrão (BRL) e moradores convidados.",
+    "timezoneLabel": "Fuso horário padrão: America/Sao_Paulo",
+    "currencyLabel": "Moeda padrão: BRL"
+  }
+}

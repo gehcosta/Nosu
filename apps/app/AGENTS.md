@@ -2,7 +2,7 @@
 
 Regras para trabalhar no front-end. Complementa o `AGENTS.md` da raiz. Referência completa: `docs/architecture/frontend.md`.
 
-> **Status:** esqueleto ainda não criado (branch planejada `feat/app-skeleton`). Ao criá-lo, use `create-expo-app` com template TypeScript + Expo Router e siga a estrutura abaixo.
+> **Status:** esqueleto base implementado (`app/`, `src/features/`, `src/lib/`, `src/stores/`, `src/locales/pt-BR/`, `packages/*`). Siga a estrutura abaixo ao evoluir funcionalidades.
 
 ## Estrutura
 
