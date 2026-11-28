@@ -4,15 +4,15 @@
 
 ## 1. Pré-requisitos
 
-| Ferramenta | Versão | Instalação (Windows) |
-|---|---|---|
-| Git | ≥ 2.45 | `winget install Git.Git` |
-| Node.js | 26 (ver `.nvmrc`) | `winget install OpenJS.NodeJS` |
-| pnpm | ≥ 10 | `npm i -g pnpm` |
-| .NET SDK | 10.0.x (ver `global.json`) | `winget install Microsoft.DotNet.SDK.10` |
-| EF Core CLI | 10.x | `dotnet tool install --global dotnet-ef` |
-| GitHub CLI (opcional) | — | `winget install GitHub.cli` |
-| Google Cloud CLI (deploy manual) | — | `winget install Google.CloudSDK` |
+| Ferramenta                       | Versão                     | Instalação (Windows)                     |
+| -------------------------------- | -------------------------- | ---------------------------------------- |
+| Git                              | ≥ 2.45                     | `winget install Git.Git`                 |
+| Node.js                          | 26 (ver `.nvmrc`)          | `winget install OpenJS.NodeJS`           |
+| pnpm                             | ≥ 10                       | `npm i -g pnpm`                          |
+| .NET SDK                         | 10.0.x (ver `global.json`) | `winget install Microsoft.DotNet.SDK.10` |
+| EF Core CLI                      | 10.x                       | `dotnet tool install --global dotnet-ef` |
+| GitHub CLI (opcional)            | —                          | `winget install GitHub.cli`              |
+| Google Cloud CLI (deploy manual) | —                          | `winget install Google.CloudSDK`         |
 
 Editor recomendado: VS Code/Antigravity com extensões C# Dev Kit, ESLint, Prettier, Tailwind CSS IntelliSense, EditorConfig.
 
@@ -44,12 +44,11 @@ pnpm --filter app dev                        # Front (Expo; tecla "w" abre a web
 
 ## 5. Variáveis de ambiente
 
-| Onde | Variável | Descrição |
-|---|---|---|
-| API (user-secrets / Secret Manager) | `ConnectionStrings:Nosu` | Connection string Neon (pooled) |
-| API | `Jwt:SigningKey` | Chave de assinatura do JWT (≥ 256 bits) |
-| API | `Email:ResendApiKey` | Chave do provedor de e-mail |
-| App (`apps/app/.env.local`) | `EXPO_PUBLIC_API_URL` | URL da API (local: `http://localhost:5000`) |
+| Onde                                | Variável                 | Descrição                                   |
+| ----------------------------------- | ------------------------ | ------------------------------------------- |
+| API (user-secrets / Secret Manager) | `ConnectionStrings:Nosu` | Connection string Neon (pooled)             |
+| API                                 | `Jwt:SigningKey`         | Chave de assinatura do JWT (≥ 256 bits)     |
+| API                                 | `Email:ResendApiKey`     | Chave do provedor de e-mail                 |
+| App (`apps/app/.env.local`)         | `EXPO_PUBLIC_API_URL`    | URL da API (local: `http://localhost:5000`) |
 
 Modelos ficam em arquivos `.env.example` (versionados); valores reais nunca são commitados.
-

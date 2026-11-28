@@ -20,4 +20,3 @@ Queremos que pessoas e IA enxerguem o sistema como um todo (front, back, contrat
 - Mudanças de contrato front/back no mesmo PR.
 - Uma única fonte de contexto para agentes de IA (`AGENTS.md` + `docs/`).
 - Hooks e CI garantem padrão de branch e commit.
-

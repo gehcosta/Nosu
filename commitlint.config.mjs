@@ -11,7 +11,19 @@ export default {
     'type-enum': [
       2,
       'always',
-      ['feat', 'fix', 'docs', 'style', 'refactor', 'perf', 'test', 'build', 'ci', 'chore', 'revert'],
+      [
+        'feat',
+        'fix',
+        'docs',
+        'style',
+        'refactor',
+        'perf',
+        'test',
+        'build',
+        'ci',
+        'chore',
+        'revert',
+      ],
     ],
     // Escopos sugeridos (aviso, não erro): módulos de negócio e áreas técnicas.
     'scope-enum': [
@@ -49,4 +61,3 @@ export default {
     'header-max-length': [2, 'always', 100],
   },
 };
-

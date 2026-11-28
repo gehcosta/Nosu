@@ -8,18 +8,18 @@ Instruções para agentes de IA que trabalham neste repositório. Leia antes de 
 
 ## 2. Mapa da knowledge base (fonte da verdade)
 
-| Preciso saber… | Leia |
-|---|---|
-| Visão, público e princípios do produto | `docs/product/00-visao.md` |
-| Termos do domínio (pt-BR ↔ código em inglês) | `docs/product/01-glossario.md` |
-| Perfis e permissões | `docs/product/02-perfis-e-permissoes.md` |
-| Requisitos gerais e não funcionais | `docs/product/03-requisitos-gerais.md` |
-| Fases e o que está no MVP | `docs/product/04-roadmap.md` |
-| Requisitos e regras de um módulo | `docs/product/modules/*.md` |
-| Arquitetura geral | `docs/architecture/overview.md` |
-| Back-end / Front-end / Dados / Segurança / Infra | `docs/architecture/*.md` |
-| Decisões já tomadas (não reabrir sem motivo) | `docs/architecture/adr/` |
-| Git, commits, código, testes, setup local | `docs/engineering/*.md` |
+| Preciso saber…                                   | Leia                                     |
+| ------------------------------------------------ | ---------------------------------------- |
+| Visão, público e princípios do produto           | `docs/product/00-visao.md`               |
+| Termos do domínio (pt-BR ↔ código em inglês)     | `docs/product/01-glossario.md`           |
+| Perfis e permissões                              | `docs/product/02-perfis-e-permissoes.md` |
+| Requisitos gerais e não funcionais               | `docs/product/03-requisitos-gerais.md`   |
+| Fases e o que está no MVP                        | `docs/product/04-roadmap.md`             |
+| Requisitos e regras de um módulo                 | `docs/product/modules/*.md`              |
+| Arquitetura geral                                | `docs/architecture/overview.md`          |
+| Back-end / Front-end / Dados / Segurança / Infra | `docs/architecture/*.md`                 |
+| Decisões já tomadas (não reabrir sem motivo)     | `docs/architecture/adr/`                 |
+| Git, commits, código, testes, setup local        | `docs/engineering/*.md`                  |
 
 Regras específicas por app: `apps/api/AGENTS.md` e `apps/app/AGENTS.md`.
 
@@ -71,4 +71,3 @@ pnpm check:branch                # valida o nome da branch atual
 
 - Ambiguidade de produto → consulte "Questões em aberto" do módulo; se não houver resposta, **pergunte ao usuário** em vez de assumir.
 - Conflito entre código e documentação → a documentação de produto vence para regras de negócio; sinalize a divergência.
-

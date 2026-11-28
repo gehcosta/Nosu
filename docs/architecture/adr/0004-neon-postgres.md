@@ -18,4 +18,3 @@ Precisamos de um PostgreSQL gerenciado, barato no início, com bom fluxo de dese
 - Ambientes isolados por PR sem custo de infraestrutura extra e sem Docker.
 - Dependência de rede para desenvolver e testar integração (aceita).
 - Portável: é Postgres padrão; migração para RDS/VPS não muda o código.
-

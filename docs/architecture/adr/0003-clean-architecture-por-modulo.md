@@ -13,9 +13,9 @@ Cada módulo segue Clean Architecture com os projetos `Domain`, `Application`, `
 
 ## Alternativas consideradas
 
-| Alternativa | Prós | Contras |
-|---|---|---|
-| MediatR | Popular | Licença comercial a partir da v13 |
+| Alternativa                 | Prós           | Contras                                            |
+| --------------------------- | -------------- | -------------------------------------------------- |
+| MediatR                     | Popular        | Licença comercial a partir da v13                  |
 | Vertical slices sem camadas | Menos projetos | Menor proteção do domínio contra detalhes técnicos |
 
 ## Consequências
@@ -23,4 +23,3 @@ Cada módulo segue Clean Architecture com os projetos `Domain`, `Application`, `
 - Mais projetos por módulo (compensado pela clareza e testes de arquitetura).
 - Domínio testável com testes unitários puros.
 - Detalhes em `docs/architecture/backend.md`.
-

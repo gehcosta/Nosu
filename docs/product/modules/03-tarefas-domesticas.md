@@ -1,10 +1,10 @@
 # 03 — Tarefas domésticas (`TASK`)
 
-| Item | Valor |
-|---|---|
-| Fase | 1 (MVP) |
+| Item            | Valor    |
+| --------------- | -------- |
+| Fase            | 1 (MVP)  |
 | Módulo back-end | `Chores` |
-| Status | Proposto |
+| Status          | Proposto |
 
 ## Objetivo
 
@@ -55,32 +55,32 @@ classDiagram
 
 ## Requisitos funcionais — gestão de tarefas
 
-| Código | Requisito | Fase |
-|---|---|---|
-| TASK-10 | Um membro autorizado pode criar uma tarefa com título, descrição e categoria. | 1 |
-| TASK-11 | A tarefa pode ter um ou mais responsáveis. | 1 |
-| TASK-12 | A tarefa pode ser única ou recorrente (diária, semanal com dias da semana, mensal). | 1 |
-| TASK-13 | A tarefa tem data de início e, opcionalmente, data de término da recorrência. | 1 |
-| TASK-14 | O sistema gera as ocorrências conforme a recorrência. | 1 |
-| TASK-15 | O responsável pode iniciar, concluir ou pular uma ocorrência. | 1 |
-| TASK-16 | O membro pode ver as tarefas por dia/semana, por responsável e por status. | 1 |
-| TASK-17 | O membro pode ver o histórico de ocorrências concluídas. | 1 |
-| TASK-18 | Um membro autorizado pode editar ou excluir uma tarefa. | 1 |
-| TASK-19 | Uma ocorrência pode ser reatribuída a outro membro. | 1 |
-| TASK-20 | Rodízio automático de responsáveis entre ocorrências. | 3 |
-| TASK-21 | Anexar foto ao concluir a tarefa. | 3 |
+| Código  | Requisito                                                                           | Fase |
+| ------- | ----------------------------------------------------------------------------------- | ---- |
+| TASK-10 | Um membro autorizado pode criar uma tarefa com título, descrição e categoria.       | 1    |
+| TASK-11 | A tarefa pode ter um ou mais responsáveis.                                          | 1    |
+| TASK-12 | A tarefa pode ser única ou recorrente (diária, semanal com dias da semana, mensal). | 1    |
+| TASK-13 | A tarefa tem data de início e, opcionalmente, data de término da recorrência.       | 1    |
+| TASK-14 | O sistema gera as ocorrências conforme a recorrência.                               | 1    |
+| TASK-15 | O responsável pode iniciar, concluir ou pular uma ocorrência.                       | 1    |
+| TASK-16 | O membro pode ver as tarefas por dia/semana, por responsável e por status.          | 1    |
+| TASK-17 | O membro pode ver o histórico de ocorrências concluídas.                            | 1    |
+| TASK-18 | Um membro autorizado pode editar ou excluir uma tarefa.                             | 1    |
+| TASK-19 | Uma ocorrência pode ser reatribuída a outro membro.                                 | 1    |
+| TASK-20 | Rodízio automático de responsáveis entre ocorrências.                               | 3    |
+| TASK-21 | Anexar foto ao concluir a tarefa.                                                   | 3    |
 
 ## Requisitos funcionais — interações (recurso especial)
 
-| Código | Requisito | Fase |
-|---|---|---|
-| TASK-01 | Um membro pode curtir uma ocorrência concluída (ou em andamento — ver `RN-TASK-05`). | 1 |
-| TASK-02 | Um membro pode remover sua própria curtida. | 1 |
-| TASK-03 | Um membro pode comentar em uma ocorrência. | 1 |
-| TASK-04 | Os comentários identificam o autor e a data. | 1 |
-| TASK-05 | O autor pode editar ou excluir seu próprio comentário. | 1 |
-| TASK-06 | Todos os membros autorizados podem visualizar as interações. | 1 |
-| TASK-07 | O sistema atualiza a contagem de curtidas e comentários. | 1 |
+| Código  | Requisito                                                                            | Fase |
+| ------- | ------------------------------------------------------------------------------------ | ---- |
+| TASK-01 | Um membro pode curtir uma ocorrência concluída (ou em andamento — ver `RN-TASK-05`). | 1    |
+| TASK-02 | Um membro pode remover sua própria curtida.                                          | 1    |
+| TASK-03 | Um membro pode comentar em uma ocorrência.                                           | 1    |
+| TASK-04 | Os comentários identificam o autor e a data.                                         | 1    |
+| TASK-05 | O autor pode editar ou excluir seu próprio comentário.                               | 1    |
+| TASK-06 | Todos os membros autorizados podem visualizar as interações.                         | 1    |
+| TASK-07 | O sistema atualiza a contagem de curtidas e comentários.                             | 1    |
 
 ### Exemplo ilustrativo
 
@@ -113,4 +113,3 @@ classDiagram
 ## Detalhamento
 
 _A preencher ao iniciar `feat/chores-core` e `feat/chores-interactions`._
-

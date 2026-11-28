@@ -1,10 +1,10 @@
 # 07 — Reclamações e melhorias (`ISS`)
 
-| Item | Valor |
-|---|---|
-| Fase | 3 |
+| Item            | Valor    |
+| --------------- | -------- |
+| Fase            | 3        |
 | Módulo back-end | `Issues` |
-| Status | Proposto |
+| Status          | Proposto |
 
 ## Objetivo
 
@@ -21,16 +21,16 @@ Dar um canal organizado e respeitoso para registrar problemas da casa e sugerir 
 
 ## Requisitos funcionais
 
-| Código | Requisito |
-|---|---|
+| Código | Requisito                                                                           |
+| ------ | ----------------------------------------------------------------------------------- |
 | ISS-01 | Registrar um problema encontrado na casa (título, descrição, local, foto opcional). |
-| ISS-02 | Registrar uma sugestão de melhoria. |
-| ISS-03 | Comentar em um registro. |
-| ISS-04 | Classificar por prioridade: baixa, média, alta, urgente. |
-| ISS-05 | Atualizar status: aberto → em análise → em andamento → resolvido. |
-| ISS-06 | Atribuir um ou mais responsáveis. |
-| ISS-07 | Filtrar por tipo, status, prioridade e responsável. |
-| ISS-08 | Converter uma melhoria em meta ou um problema em tarefa. |
+| ISS-02 | Registrar uma sugestão de melhoria.                                                 |
+| ISS-03 | Comentar em um registro.                                                            |
+| ISS-04 | Classificar por prioridade: baixa, média, alta, urgente.                            |
+| ISS-05 | Atualizar status: aberto → em análise → em andamento → resolvido.                   |
+| ISS-06 | Atribuir um ou mais responsáveis.                                                   |
+| ISS-07 | Filtrar por tipo, status, prioridade e responsável.                                 |
+| ISS-08 | Converter uma melhoria em meta ou um problema em tarefa.                            |
 
 ## Regras de negócio
 
@@ -46,4 +46,3 @@ Dar um canal organizado e respeitoso para registrar problemas da casa e sugerir 
 ## Detalhamento
 
 _A preencher no início da Fase 3._
-

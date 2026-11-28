@@ -12,7 +12,7 @@
 ## C# / .NET
 
 - `Nullable` habilitado; `TreatWarningsAsErrors=true`; analyzers do .NET no nível recomendado.
-- Namespaces *file-scoped*; um tipo público por arquivo; arquivo com o nome do tipo.
+- Namespaces _file-scoped_; um tipo público por arquivo; arquivo com o nome do tipo.
 - `sealed` por padrão em classes que não foram projetadas para herança.
 - `record` para DTOs, comandos, queries e eventos; `readonly record struct` para IDs fortemente tipados.
 - Construtores primários para injeção de dependência.
@@ -25,15 +25,15 @@
 
 ### Nomenclatura
 
-| Elemento | Convenção | Exemplo |
-|---|---|---|
-| Comando | `<Verbo><Substantivo>Command` | `CompleteOccurrenceCommand` |
-| Query | `Get<Substantivo>Query` | `GetHouseholdDashboardQuery` |
-| Handler | `<Nome>Handler` | `CompleteOccurrenceCommandHandler` |
-| Evento de domínio | Passado | `ChoreOccurrenceCompletedDomainEvent` |
-| Evento de integração | Passado + `IntegrationEvent` | `ChoreOccurrenceCompletedIntegrationEvent` |
-| Erros | Classe estática por agregado | `ChoreErrors.NotFound` |
-| Interface | Prefixo `I` | `IChoreRepository` |
+| Elemento             | Convenção                     | Exemplo                                    |
+| -------------------- | ----------------------------- | ------------------------------------------ |
+| Comando              | `<Verbo><Substantivo>Command` | `CompleteOccurrenceCommand`                |
+| Query                | `Get<Substantivo>Query`       | `GetHouseholdDashboardQuery`               |
+| Handler              | `<Nome>Handler`               | `CompleteOccurrenceCommandHandler`         |
+| Evento de domínio    | Passado                       | `ChoreOccurrenceCompletedDomainEvent`      |
+| Evento de integração | Passado + `IntegrationEvent`  | `ChoreOccurrenceCompletedIntegrationEvent` |
+| Erros                | Classe estática por agregado  | `ChoreErrors.NotFound`                     |
+| Interface            | Prefixo `I`                   | `IChoreRepository`                         |
 
 ## TypeScript / React Native
 
@@ -53,4 +53,3 @@
 - [ ] Erros tratados e mensagens amigáveis na UI?
 - [ ] Acessível e responsivo?
 - [ ] Sem segredos, logs sensíveis ou código morto?
-

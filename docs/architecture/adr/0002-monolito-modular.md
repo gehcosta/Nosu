@@ -13,14 +13,13 @@ Adotar um **monólito modular**: uma única aplicação ASP.NET Core, dividida e
 
 ## Alternativas consideradas
 
-| Alternativa | Prós | Contras |
-|---|---|---|
-| Microsserviços | Escala/deploy independentes | Complexidade operacional, custo, consistência distribuída — desnecessários agora |
-| Monólito em camadas único | Simples no início | Acoplamento entre domínios cresce rápido |
+| Alternativa               | Prós                        | Contras                                                                          |
+| ------------------------- | --------------------------- | -------------------------------------------------------------------------------- |
+| Microsserviços            | Escala/deploy independentes | Complexidade operacional, custo, consistência distribuída — desnecessários agora |
+| Monólito em camadas único | Simples no início           | Acoplamento entre domínios cresce rápido                                         |
 
 ## Consequências
 
 - Deploy e operação simples (um serviço Cloud Run, um banco).
 - Módulos podem ser extraídos para serviços no futuro, se necessário, pois já se comunicam por contratos e eventos.
 - Exige disciplina: regras de dependência verificadas por testes de arquitetura.
-

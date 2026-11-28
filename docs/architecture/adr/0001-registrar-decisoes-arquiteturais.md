@@ -15,4 +15,3 @@ Registrar decisões arquiteturais relevantes como ADRs em `docs/architecture/adr
 
 - Agentes e pessoas têm uma fonte única para entender "por que é assim".
 - Toda mudança de decisão exige um novo ADR que substitui o anterior.
-

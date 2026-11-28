@@ -48,22 +48,21 @@ flowchart TB
 
 ## Módulos do back-end
 
-| Módulo | Responsabilidade | Fase |
-|---|---|---|
-| `Identity` | Usuários, credenciais, tokens, perfil | 1 |
-| `Households` | Residências, membros, papéis, convites, configurações | 1 |
-| `Chores` | Tarefas, ocorrências, curtidas, comentários | 1 |
-| `Activity` | Feed de atividades | 1 |
-| `Notifications` | Notificações in-app, e-mail, push | 1 → 5 |
-| `Dashboard` | Composição de leitura para a página inicial | 1 → 4 |
-| `Finance` | Financeiro doméstico | 2 |
-| `Calendar` | Agenda | 3 |
-| `Shopping` | Lista de compras | 3 |
-| `Issues` | Reclamações e melhorias | 3 |
-| `Reminders` | Pendências, avisos e lembretes | 3 |
-| `Goals` | Metas e objetivos | 4 |
+| Módulo          | Responsabilidade                                      | Fase  |
+| --------------- | ----------------------------------------------------- | ----- |
+| `Identity`      | Usuários, credenciais, tokens, perfil                 | 1     |
+| `Households`    | Residências, membros, papéis, convites, configurações | 1     |
+| `Chores`        | Tarefas, ocorrências, curtidas, comentários           | 1     |
+| `Activity`      | Feed de atividades                                    | 1     |
+| `Notifications` | Notificações in-app, e-mail, push                     | 1 → 5 |
+| `Dashboard`     | Composição de leitura para a página inicial           | 1 → 4 |
+| `Finance`       | Financeiro doméstico                                  | 2     |
+| `Calendar`      | Agenda                                                | 3     |
+| `Shopping`      | Lista de compras                                      | 3     |
+| `Issues`        | Reclamações e melhorias                               | 3     |
+| `Reminders`     | Pendências, avisos e lembretes                        | 3     |
+| `Goals`         | Metas e objetivos                                     | 4     |
 
 ## Documentos detalhados
 
 - [Back-end](backend.md) · [Front-end](frontend.md) · [Dados](data.md) · [Segurança](security.md) · [Infraestrutura](infrastructure.md) · [ADRs](adr/README.md)
-

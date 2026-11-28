@@ -1,10 +1,10 @@
 # 06 — Lista de compras (`SHOP`)
 
-| Item | Valor |
-|---|---|
-| Fase | 3 |
+| Item            | Valor      |
+| --------------- | ---------- |
+| Fase            | 3          |
 | Módulo back-end | `Shopping` |
-| Status | Proposto |
+| Status          | Proposto   |
 
 ## Objetivo
 
@@ -21,15 +21,15 @@ Manter listas de compras compartilhadas e sempre atualizadas, sabendo quem pediu
 
 ## Requisitos funcionais
 
-| Código | Requisito |
-|---|---|
-| SHOP-01 | Criar listas compartilhadas (ex.: "Mercado", "Farmácia"). |
-| SHOP-02 | Incluir itens com nome, quantidade, unidade e observação. |
-| SHOP-03 | Remover itens. |
-| SHOP-04 | Marcar/desmarcar item como comprado. |
-| SHOP-05 | Identificar quem adicionou e quem comprou cada item. |
-| SHOP-06 | Organizar itens por categoria (hortifrúti, limpeza, higiene…). |
-| SHOP-07 | Consultar o histórico de compras e readicionar itens frequentes. |
+| Código  | Requisito                                                                |
+| ------- | ------------------------------------------------------------------------ |
+| SHOP-01 | Criar listas compartilhadas (ex.: "Mercado", "Farmácia").                |
+| SHOP-02 | Incluir itens com nome, quantidade, unidade e observação.                |
+| SHOP-03 | Remover itens.                                                           |
+| SHOP-04 | Marcar/desmarcar item como comprado.                                     |
+| SHOP-05 | Identificar quem adicionou e quem comprou cada item.                     |
+| SHOP-06 | Organizar itens por categoria (hortifrúti, limpeza, higiene…).           |
+| SHOP-07 | Consultar o histórico de compras e readicionar itens frequentes.         |
 | SHOP-08 | Registrar o valor da compra e opcionalmente gerar despesa no financeiro. |
 
 ## Regras de negócio
@@ -45,4 +45,3 @@ Manter listas de compras compartilhadas e sempre atualizadas, sabendo quem pediu
 ## Detalhamento
 
 _A preencher no início da Fase 3._
-

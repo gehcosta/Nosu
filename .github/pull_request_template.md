@@ -18,4 +18,3 @@
 - [ ] Isolamento entre residências preservado (quando aplicável)
 - [ ] UI responsiva, acessível e com textos via i18n (quando aplicável)
 - [ ] Sem segredos ou dados sensíveis no código/logs
-

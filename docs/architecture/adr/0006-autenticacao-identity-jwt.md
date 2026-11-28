@@ -13,14 +13,13 @@ Implementar autenticação no módulo `Identity` com **ASP.NET Core Identity** (
 
 ## Alternativas consideradas
 
-| Alternativa | Prós | Contras |
-|---|---|---|
-| Firebase Auth | Social login pronto | Lock-in Google, usuários fora do banco |
-| Clerk / Auth0 / Neon Auth | Integração rápida | Custo por MAU, lock-in |
+| Alternativa               | Prós                | Contras                                |
+| ------------------------- | ------------------- | -------------------------------------- |
+| Firebase Auth             | Social login pronto | Lock-in Google, usuários fora do banco |
+| Clerk / Auth0 / Neon Auth | Integração rápida   | Custo por MAU, lock-in                 |
 
 ## Consequências
 
 - Controle total e dados no próprio banco.
 - Responsabilidade de implementar com rigor os fluxos de segurança (ver `security.md`).
 - Login social poderá ser adicionado depois (AUTH-11) via provedores externos do próprio ASP.NET Core.
-

@@ -11,12 +11,12 @@ Plataforma de organização e administração doméstica compartilhada. Centrali
 
 ## Stack
 
-| Camada | Tecnologia | Hospedagem |
-|---|---|---|
-| Front-end (web responsivo → Android/iOS) | Expo + React Native Web + Expo Router, TypeScript | Vercel (web) · EAS (nativo, futuro) |
-| Back-end | .NET 10 · ASP.NET Core Minimal APIs · monólito modular + Clean Architecture | Google Cloud Run |
-| Banco de dados | PostgreSQL | Neon |
-| Monorepo | pnpm workspaces + Turborepo · Lefthook · commitlint | GitHub |
+| Camada                                   | Tecnologia                                                                  | Hospedagem                          |
+| ---------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------- |
+| Front-end (web responsivo → Android/iOS) | Expo + React Native Web + Expo Router, TypeScript                           | Vercel (web) · EAS (nativo, futuro) |
+| Back-end                                 | .NET 10 · ASP.NET Core Minimal APIs · monólito modular + Clean Architecture | Google Cloud Run                    |
+| Banco de dados                           | PostgreSQL                                                                  | Neon                                |
+| Monorepo                                 | pnpm workspaces + Turborepo · Lefthook · commitlint                         | GitHub                              |
 
 Detalhes e justificativas em [docs/architecture](docs/architecture/overview.md) e nos [ADRs](docs/architecture/adr/README.md).
 
@@ -52,4 +52,3 @@ pnpm install        # instala dependências e os git hooks (Lefthook)
 - PR para `main` com squash merge.
 
 Guia completo: [docs/engineering/git-workflow.md](docs/engineering/git-workflow.md).
-

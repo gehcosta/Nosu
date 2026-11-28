@@ -2,10 +2,10 @@
 
 ## Branches
 
-| Branch | Uso | Regras |
-|---|---|---|
-| `main` | Código estável, sempre implantável | Protegida no GitHub: sem push direto, PR obrigatório, CI verde, histórico linear |
-| `feat/<slug>` | **Toda** implementação (feature, correção, docs, setup, refactor) | Criada a partir da `main` atualizada; vida curta |
+| Branch        | Uso                                                               | Regras                                                                           |
+| ------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `main`        | Código estável, sempre implantável                                | Protegida no GitHub: sem push direto, PR obrigatório, CI verde, histórico linear |
+| `feat/<slug>` | **Toda** implementação (feature, correção, docs, setup, refactor) | Criada a partir da `main` atualizada; vida curta                                 |
 
 `<slug>` em kebab-case, inglês, descrevendo a entrega: `feat/chores-interactions`, `feat/identity-auth`, `feat/fix-like-counter`.
 
@@ -46,19 +46,19 @@ Formato:
 - `subject` em **inglês**, **minúsculas**, **imperativo**, sem ponto final, ≤ 100 caracteres no cabeçalho.
 - `scope` opcional, mas recomendado (lista em `commitlint.config.mjs`): `identity`, `households`, `chores`, `finance`, `api`, `app`, `db`, `ci`, `kb`, `repo`…
 
-| Tipo | Quando usar | Exemplo |
-|---|---|---|
-| `feat` | Nova funcionalidade | `feat(chores): add like to chore occurrence` |
-| `fix` | Correção de bug | `fix(chores): prevent duplicate likes from same member` |
-| `docs` | Documentação / knowledge base | `docs(kb): detail chores business rules` |
-| `refactor` | Mudança interna sem alterar comportamento | `refactor(households): extract invitation policy` |
-| `test` | Testes | `test(chores): cover recurrence generation edge cases` |
-| `perf` | Desempenho | `perf(dashboard): cache household summary query` |
-| `style` | Formatação (sem lógica) | `style(app): apply prettier` |
-| `build` | Build, dependências | `build(deps): bump ef core to 10.0.1` |
-| `ci` | Pipelines | `ci: add api build workflow` |
-| `chore` | Tarefas de manutenção | `chore(repo): configure lefthook` |
-| `revert` | Reverter commit | `revert: feat(chores): add like to chore occurrence` |
+| Tipo       | Quando usar                               | Exemplo                                                 |
+| ---------- | ----------------------------------------- | ------------------------------------------------------- |
+| `feat`     | Nova funcionalidade                       | `feat(chores): add like to chore occurrence`            |
+| `fix`      | Correção de bug                           | `fix(chores): prevent duplicate likes from same member` |
+| `docs`     | Documentação / knowledge base             | `docs(kb): detail chores business rules`                |
+| `refactor` | Mudança interna sem alterar comportamento | `refactor(households): extract invitation policy`       |
+| `test`     | Testes                                    | `test(chores): cover recurrence generation edge cases`  |
+| `perf`     | Desempenho                                | `perf(dashboard): cache household summary query`        |
+| `style`    | Formatação (sem lógica)                   | `style(app): apply prettier`                            |
+| `build`    | Build, dependências                       | `build(deps): bump ef core to 10.0.1`                   |
+| `ci`       | Pipelines                                 | `ci: add api build workflow`                            |
+| `chore`    | Tarefas de manutenção                     | `chore(repo): configure lefthook`                       |
+| `revert`   | Reverter commit                           | `revert: feat(chores): add like to chore occurrence`    |
 
 **Breaking change:** `feat(api)!: rename chores endpoints` + footer `BREAKING CHANGE: ...`.
 
@@ -73,4 +73,3 @@ Formato:
 
 - Proteção da `main`: exigir PR, status checks (`commitlint`, `branch-name`, builds), histórico linear, sem force push.
 - Merge permitido: **apenas squash**; excluir branch automaticamente após merge.
-

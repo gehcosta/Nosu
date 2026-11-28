@@ -10,33 +10,33 @@
 
 ## Papéis iniciais
 
-| Papel | Código | Resumo |
-|---|---|---|
+| Papel         | Código          | Resumo                                                                       |
+| ------------- | --------------- | ---------------------------------------------------------------------------- |
 | Administrador | `Administrator` | Gerencia residência, membros e configurações, além de tudo que o membro faz. |
-| Membro | `Member` | Participa das tarefas e administra os módulos autorizados. |
+| Membro        | `Member`        | Participa das tarefas e administra os módulos autorizados.                   |
 
 ## Matriz de permissões (base)
 
 Legenda: ✅ permitido · 👤 somente o próprio registro · ⚙️ configurável pela residência · — não permitido
 
-| Ação | Administrador | Membro |
-|---|:-:|:-:|
-| Editar dados e configurações da residência | ✅ | — |
-| Excluir/arquivar residência | ✅ | — |
-| Convidar moradores | ✅ | ⚙️ |
-| Remover membro | ✅ | — |
-| Alterar papel de membro | ✅ | — |
-| Sair da residência | ✅¹ | ✅ |
-| Editar o próprio perfil | 👤 | 👤 |
-| Criar/editar/excluir tarefas | ✅ | ⚙️ |
-| Concluir ocorrência atribuída a si | ✅ | ✅ |
-| Concluir ocorrência de outro membro | ✅ | ⚙️ |
-| Curtir / comentar | ✅ | ✅ |
-| Editar/excluir comentário | 👤 | 👤 |
-| Moderar (excluir) comentário de terceiros | ✅ | — |
-| Lançamentos financeiros da casa | ✅ | ⚙️ |
-| Lançamentos financeiros pessoais | 👤 | 👤 |
-| Agenda, compras, reclamações, metas, pendências | ✅ | ✅ (padrão) |
+| Ação                                            | Administrador |   Membro    |
+| ----------------------------------------------- | :-----------: | :---------: |
+| Editar dados e configurações da residência      |      ✅       |      —      |
+| Excluir/arquivar residência                     |      ✅       |      —      |
+| Convidar moradores                              |      ✅       |     ⚙️      |
+| Remover membro                                  |      ✅       |      —      |
+| Alterar papel de membro                         |      ✅       |      —      |
+| Sair da residência                              |      ✅¹      |     ✅      |
+| Editar o próprio perfil                         |      👤       |     👤      |
+| Criar/editar/excluir tarefas                    |      ✅       |     ⚙️      |
+| Concluir ocorrência atribuída a si              |      ✅       |     ✅      |
+| Concluir ocorrência de outro membro             |      ✅       |     ⚙️      |
+| Curtir / comentar                               |      ✅       |     ✅      |
+| Editar/excluir comentário                       |      👤       |     👤      |
+| Moderar (excluir) comentário de terceiros       |      ✅       |      —      |
+| Lançamentos financeiros da casa                 |      ✅       |     ⚙️      |
+| Lançamentos financeiros pessoais                |      👤       |     👤      |
+| Agenda, compras, reclamações, metas, pendências |      ✅       | ✅ (padrão) |
 
 ¹ O último administrador só pode sair após promover outro membro (ver `RN-HOME-03`).
 
@@ -56,4 +56,3 @@ Legenda: ✅ permitido · 👤 somente o próprio registro · ⚙️ configuráv
 
 - Membros podem convidar por padrão? (proposta atual: sim, desativável)
 - Haverá papel "Dependente" (crianças) já na Fase 1? (proposta: não)
-

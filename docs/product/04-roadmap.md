@@ -13,26 +13,26 @@ flowchart LR
 
 ## Fase 0 — Fundação (em andamento)
 
-| Entrega | Branch sugerida | Status |
-|---|---|---|
-| Monorepo, convenções, knowledge base | `feat/project-setup` | ✅ |
-| Esqueleto do back-end .NET 10 (host, building blocks, health, OpenAPI, testes de arquitetura) | `feat/api-skeleton` | ⏳ |
-| Esqueleto do front-end Expo (rotas, tema, i18n, api-client) | `feat/app-skeleton` | ⏳ |
-| CI (build/test) e CD (Cloud Run + Vercel), banco Neon com branches | `feat/ci-cd-pipeline` | ⏳ |
+| Entrega                                                                                       | Branch sugerida       | Status |
+| --------------------------------------------------------------------------------------------- | --------------------- | ------ |
+| Monorepo, convenções, knowledge base                                                          | `feat/project-setup`  | ✅     |
+| Esqueleto do back-end .NET 10 (host, building blocks, health, OpenAPI, testes de arquitetura) | `feat/api-skeleton`   | ⏳     |
+| Esqueleto do front-end Expo (rotas, tema, i18n, api-client)                                   | `feat/app-skeleton`   | ⏳     |
+| CI (build/test) e CD (Cloud Run + Vercel), banco Neon com branches                            | `feat/ci-cd-pipeline` | ⏳     |
 
 ## Fase 1 — Estrutura e colaboração (MVP)
 
-| Entrega | Requisitos | Branch sugerida |
-|---|---|---|
-| Cadastro, login, logout, recuperação de senha | AUTH-01..07 | `feat/identity-auth` |
-| Perfil do usuário | AUTH-08 | `feat/identity-profile` |
-| Criar/editar residência, configurações | HOME-01..04 | `feat/households-core` |
-| Convites e entrada de moradores; gestão de membros | HOME-05..11 | `feat/households-invitations` |
-| Tarefas: CRUD, responsáveis, recorrência, conclusão, histórico | TASK-10..19 | `feat/chores-core` |
-| Curtidas e comentários | TASK-01..07 | `feat/chores-interactions` |
-| Feed de atividades (base) | ACT-01..03 | `feat/activity-feed` |
-| Dashboard inicial | DASH-01..03, DASH-07 | `feat/dashboard-initial` |
-| Notificações in-app (base) | NOTIF-01..03 | `feat/notifications-in-app` |
+| Entrega                                                        | Requisitos           | Branch sugerida               |
+| -------------------------------------------------------------- | -------------------- | ----------------------------- |
+| Cadastro, login, logout, recuperação de senha                  | AUTH-01..07          | `feat/identity-auth`          |
+| Perfil do usuário                                              | AUTH-08              | `feat/identity-profile`       |
+| Criar/editar residência, configurações                         | HOME-01..04          | `feat/households-core`        |
+| Convites e entrada de moradores; gestão de membros             | HOME-05..11          | `feat/households-invitations` |
+| Tarefas: CRUD, responsáveis, recorrência, conclusão, histórico | TASK-10..19          | `feat/chores-core`            |
+| Curtidas e comentários                                         | TASK-01..07          | `feat/chores-interactions`    |
+| Feed de atividades (base)                                      | ACT-01..03           | `feat/activity-feed`          |
+| Dashboard inicial                                              | DASH-01..03, DASH-07 | `feat/dashboard-initial`      |
+| Notificações in-app (base)                                     | NOTIF-01..03         | `feat/notifications-in-app`   |
 
 **Critério de saída:** uma residência real usa o app por 4 semanas para gerir suas tarefas.
 
@@ -54,8 +54,7 @@ Build Android/iOS via EAS a partir do mesmo código · push nativo (FCM/APNs) ·
 
 ## Infraestrutura por fase
 
-| Fase | Front | Back | Banco |
-|---|---|---|---|
-| 0–4 | Vercel | Cloud Run (escala a zero) | Neon (free/launch) |
+| Fase   | Front                               | Back                                                        | Banco                    |
+| ------ | ----------------------------------- | ----------------------------------------------------------- | ------------------------ |
+| 0–4    | Vercel                              | Cloud Run (escala a zero)                                   | Neon (free/launch)       |
 | Escala | Vercel ou VPS/AWS (CloudFront + S3) | Cloud Run com instância mínima, VPS ou AWS (ECS/App Runner) | Neon (plano pago) ou RDS |
-

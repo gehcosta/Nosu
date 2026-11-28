@@ -21,7 +21,7 @@ Use este procedimento ao criar um novo módulo de negócio no back-end `.NET 10`
    - `Nosu.Modules.<Module>.Application`
    - `Nosu.Modules.<Module>.Infrastructure`
    - `Nosu.Modules.<Module>.Presentation`
-   - `Nosu.Modules.<Module>.Contracts` *(apenas se outro módulo precisar consumir APIs ou eventos deste módulo)*
+   - `Nosu.Modules.<Module>.Contracts` _(apenas se outro módulo precisar consumir APIs ou eventos deste módulo)_
 
    E em `apps/api/tests/`:
    - `Nosu.Modules.<Module>.UnitTests`

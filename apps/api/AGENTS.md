@@ -37,4 +37,3 @@ dotnet format Nosu.slnx
 dotnet run --project src/Nosu.Api
 dotnet ef migrations add <Name> --project src/Modules/<M>/Nosu.Modules.<M>.Infrastructure --startup-project src/Nosu.Api --context <M>DbContext
 ```
-

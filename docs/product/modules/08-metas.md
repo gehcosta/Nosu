@@ -1,10 +1,10 @@
 # 08 — Metas e objetivos (`GOAL`)
 
-| Item | Valor |
-|---|---|
-| Fase | 4 |
-| Módulo back-end | `Goals` |
-| Status | Proposto |
+| Item            | Valor    |
+| --------------- | -------- |
+| Fase            | 4        |
+| Módulo back-end | `Goals`  |
+| Status          | Proposto |
 
 ## Objetivo
 
@@ -20,15 +20,15 @@ Permitir que moradores definam e acompanhem metas financeiras e de melhoria da r
 
 ## Requisitos funcionais
 
-| Código | Requisito |
-|---|---|
+| Código  | Requisito                                                                                |
+| ------- | ---------------------------------------------------------------------------------------- |
 | GOAL-01 | Criar meta financeira com valor-alvo e prazo (ex.: "Reserva para sofá novo — R$ 3.000"). |
-| GOAL-02 | Criar objetivo de melhoria da residência com prazo (ex.: "Pintar a sala"). |
-| GOAL-03 | Definir a meta como individual ou coletiva. |
-| GOAL-04 | Registrar contribuições/progresso e acompanhar o percentual atingido. |
-| GOAL-05 | Definir responsáveis e marcos intermediários. |
-| GOAL-06 | Exibir progresso das metas coletivas no dashboard. |
-| GOAL-07 | Encerrar meta como atingida, cancelada ou expirada. |
+| GOAL-02 | Criar objetivo de melhoria da residência com prazo (ex.: "Pintar a sala").               |
+| GOAL-03 | Definir a meta como individual ou coletiva.                                              |
+| GOAL-04 | Registrar contribuições/progresso e acompanhar o percentual atingido.                    |
+| GOAL-05 | Definir responsáveis e marcos intermediários.                                            |
+| GOAL-06 | Exibir progresso das metas coletivas no dashboard.                                       |
+| GOAL-07 | Encerrar meta como atingida, cancelada ou expirada.                                      |
 
 ## Regras de negócio
 
@@ -39,4 +39,3 @@ Permitir que moradores definam e acompanhem metas financeiras e de melhoria da r
 ## Detalhamento
 
 _A preencher no início da Fase 4._
-

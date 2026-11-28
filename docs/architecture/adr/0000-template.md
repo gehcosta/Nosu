@@ -15,12 +15,11 @@ O que foi decidido, de forma direta.
 ## Alternativas consideradas
 
 | Alternativa | Prós | Contras |
-|---|---|---|
-| — | — | — |
+| ----------- | ---- | ------- |
+| —           | —    | —       |
 
 ## Consequências
 
 - Positivas:
 - Negativas / riscos:
 - Ações decorrentes:
-

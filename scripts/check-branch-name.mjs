@@ -25,4 +25,3 @@ if (!pattern.test(branch)) {
 }
 
 console.log(`✔ Branch válida: ${branch}`);
-

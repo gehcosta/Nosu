@@ -22,11 +22,11 @@ Tornar a administração da casa **mais organizada, transparente e colaborativa*
 
 ## Público-alvo
 
-| Persona | Contexto | Dor principal |
-|---|---|---|
-| **Casal** | Divide moradia e despesas | Divisão justa de tarefas e contas |
-| **Família** | Pais e filhos (adolescentes/adultos) | Engajar todos nas tarefas, organizar agenda |
-| **República / colegas** | Moradores sem vínculo familiar | Transparência de contas e regras de convivência |
+| Persona                 | Contexto                             | Dor principal                                   |
+| ----------------------- | ------------------------------------ | ----------------------------------------------- |
+| **Casal**               | Divide moradia e despesas            | Divisão justa de tarefas e contas               |
+| **Família**             | Pais e filhos (adolescentes/adultos) | Engajar todos nas tarefas, organizar agenda     |
+| **República / colegas** | Moradores sem vínculo familiar       | Transparência de contas e regras de convivência |
 
 ## Princípios do produto
 
@@ -44,17 +44,17 @@ Tornar a administração da casa **mais organizada, transparente e colaborativa*
 
 ## Módulos
 
-| # | Módulo | Fase |
-|---|---|---|
-| — | Identidade e acesso · Residências e moradores · Dashboard | 1 |
-| 1 | Tarefas domésticas (com curtidas e comentários) | 1 |
-| 2 | Financeiro doméstico | 2 |
-| 3 | Agenda compartilhada | 3 |
-| 4 | Lista de compras | 3 |
-| 5 | Reclamações e melhorias | 3 |
-| 6 | Metas e objetivos | 4 |
-| 7 | Pendências e lembretes | 3 |
-| — | Notificações e atividades | transversal (evolui por fase) |
+| #   | Módulo                                                    | Fase                          |
+| --- | --------------------------------------------------------- | ----------------------------- |
+| —   | Identidade e acesso · Residências e moradores · Dashboard | 1                             |
+| 1   | Tarefas domésticas (com curtidas e comentários)           | 1                             |
+| 2   | Financeiro doméstico                                      | 2                             |
+| 3   | Agenda compartilhada                                      | 3                             |
+| 4   | Lista de compras                                          | 3                             |
+| 5   | Reclamações e melhorias                                   | 3                             |
+| 6   | Metas e objetivos                                         | 4                             |
+| 7   | Pendências e lembretes                                    | 3                             |
+| —   | Notificações e atividades                                 | transversal (evolui por fase) |
 
 ## Recurso especial — interação nas tarefas
 
@@ -67,6 +67,7 @@ As tarefas não são apenas registros: cada uma pode receber **curtidas e coment
 **Escopo do MVP:** autenticação, residências, convites, tarefas (com recorrência), curtidas, comentários e dashboard inicial.
 
 **Métricas de validação sugeridas:**
+
 - % de residências com ≥ 2 membros ativos na semana.
 - Tarefas concluídas por residência/semana.
 - % de tarefas concluídas que recebem ao menos uma interação.
@@ -78,4 +79,3 @@ As tarefas não são apenas registros: cada uma pode receber **curtidas e coment
 - Pagamentos dentro do app.
 - Marketplace de serviços domésticos.
 - Chat em tempo real genérico (a comunicação acontece no contexto de tarefas, reclamações etc.).
-

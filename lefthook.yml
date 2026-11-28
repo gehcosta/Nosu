@@ -10,15 +10,14 @@ pre-commit:
   parallel: true
   commands:
     prettier:
-      glob: "*.{js,mjs,cjs,ts,tsx,json,md,yml,yaml,css}"
+      glob: '*.{js,mjs,cjs,ts,tsx,json,md,yml,yaml,css}'
       run: pnpm exec prettier --check {staged_files}
     dotnet-format:
-      root: "apps/api/"
-      glob: "*.cs"
+      root: 'apps/api/'
+      glob: '*.cs'
       run: dotnet format Nosu.slnx --verify-no-changes --include {staged_files}
 
 pre-push:
   commands:
     branch-name:
       run: node scripts/check-branch-name.mjs
-

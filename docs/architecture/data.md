@@ -8,27 +8,27 @@
 
 ## Branches do Neon
 
-| Branch Neon | Uso | Criação |
-|---|---|---|
-| `main` | Produção | Manual |
-| `dev` | Desenvolvimento local e testes de integração locais | Manual, a partir de `main` |
-| `preview/pr-<n>` | Testes de integração e preview de cada PR | Automática no CI; excluída ao fechar o PR |
+| Branch Neon      | Uso                                                 | Criação                                   |
+| ---------------- | --------------------------------------------------- | ----------------------------------------- |
+| `main`           | Produção                                            | Manual                                    |
+| `dev`            | Desenvolvimento local e testes de integração locais | Manual, a partir de `main`                |
+| `preview/pr-<n>` | Testes de integração e preview de cada PR           | Automática no CI; excluída ao fechar o PR |
 
 > Sem Docker: o desenvolvimento local conecta no branch `dev` do Neon (ou em um branch pessoal `dev-<nome>`).
 
 ## Convenções de modelagem
 
-| Item | Convenção |
-|---|---|
-| Nomes | `snake_case` para tabelas e colunas (via `EFCore.NamingConventions`) |
-| Chave primária | `id uuid` — **UUID v7** gerado na aplicação (`Guid.CreateVersion7()`) |
-| Tenant | `household_id uuid not null` em toda tabela de negócio + índice |
-| Auditoria | `created_at`, `created_by`, `updated_at`, `updated_by` (`timestamptz`, UTC) |
-| Soft delete | `deleted_at timestamptz null` + query filter |
-| Concorrência | Token otimista via `xmin` do Postgres |
-| Dinheiro | `numeric(18,2)` + `currency char(3)` |
-| Enums | Persistidos como `text` (legível, resiliente a reordenação) |
-| Datas sem hora | `date` (ex.: vencimento) |
+| Item           | Convenção                                                                   |
+| -------------- | --------------------------------------------------------------------------- |
+| Nomes          | `snake_case` para tabelas e colunas (via `EFCore.NamingConventions`)        |
+| Chave primária | `id uuid` — **UUID v7** gerado na aplicação (`Guid.CreateVersion7()`)       |
+| Tenant         | `household_id uuid not null` em toda tabela de negócio + índice             |
+| Auditoria      | `created_at`, `created_by`, `updated_at`, `updated_by` (`timestamptz`, UTC) |
+| Soft delete    | `deleted_at timestamptz null` + query filter                                |
+| Concorrência   | Token otimista via `xmin` do Postgres                                       |
+| Dinheiro       | `numeric(18,2)` + `currency char(3)`                                        |
+| Enums          | Persistidos como `text` (legível, resiliente a reordenação)                 |
+| Datas sem hora | `date` (ex.: vencimento)                                                    |
 
 ## Migrations
 
@@ -46,4 +46,3 @@
 
 - Point-in-time restore do Neon (janela conforme plano).
 - Antes de migrations destrutivas: criar branch de backup no Neon.
-

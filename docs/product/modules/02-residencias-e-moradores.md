@@ -1,10 +1,10 @@
 # 02 — Residências e moradores (`HOME`)
 
-| Item | Valor |
-|---|---|
-| Fase | 1 (MVP) |
+| Item            | Valor        |
+| --------------- | ------------ |
+| Fase            | 1 (MVP)      |
 | Módulo back-end | `Households` |
-| Status | Proposto |
+| Status          | Proposto     |
 
 ## Objetivo
 
@@ -21,21 +21,21 @@ Estruturar as residências, seus membros, papéis e convites, garantindo que cad
 
 ## Requisitos funcionais
 
-| Código | Requisito | Fase |
-|---|---|---|
-| HOME-01 | O usuário pode criar uma residência e torna-se seu administrador. | 1 |
-| HOME-02 | O administrador pode editar nome, foto e descrição da residência. | 1 |
-| HOME-03 | O administrador pode configurar fuso horário, moeda e módulos habilitados. | 1 |
-| HOME-04 | O administrador pode arquivar a residência. | 1 |
-| HOME-05 | Um membro autorizado pode gerar convite por link/código com validade. | 1 |
-| HOME-06 | Um membro autorizado pode convidar por e-mail. | 1 |
-| HOME-07 | O usuário convidado pode aceitar ou recusar o convite. | 1 |
-| HOME-08 | Todos os membros podem ver a lista de moradores e seus papéis. | 1 |
-| HOME-09 | O administrador pode promover/rebaixar membros. | 1 |
-| HOME-10 | O administrador pode remover um membro. | 1 |
-| HOME-11 | O membro pode sair da residência. | 1 |
-| HOME-12 | O administrador pode revogar convites pendentes. | 1 |
-| HOME-13 | O usuário pode participar de mais de uma residência e alternar entre elas. | 2 |
+| Código  | Requisito                                                                  | Fase |
+| ------- | -------------------------------------------------------------------------- | ---- |
+| HOME-01 | O usuário pode criar uma residência e torna-se seu administrador.          | 1    |
+| HOME-02 | O administrador pode editar nome, foto e descrição da residência.          | 1    |
+| HOME-03 | O administrador pode configurar fuso horário, moeda e módulos habilitados. | 1    |
+| HOME-04 | O administrador pode arquivar a residência.                                | 1    |
+| HOME-05 | Um membro autorizado pode gerar convite por link/código com validade.      | 1    |
+| HOME-06 | Um membro autorizado pode convidar por e-mail.                             | 1    |
+| HOME-07 | O usuário convidado pode aceitar ou recusar o convite.                     | 1    |
+| HOME-08 | Todos os membros podem ver a lista de moradores e seus papéis.             | 1    |
+| HOME-09 | O administrador pode promover/rebaixar membros.                            | 1    |
+| HOME-10 | O administrador pode remover um membro.                                    | 1    |
+| HOME-11 | O membro pode sair da residência.                                          | 1    |
+| HOME-12 | O administrador pode revogar convites pendentes.                           | 1    |
+| HOME-13 | O usuário pode participar de mais de uma residência e alternar entre elas. | 2    |
 
 ## Regras de negócio
 
@@ -57,4 +57,3 @@ Estruturar as residências, seus membros, papéis e convites, garantindo que cad
 ## Detalhamento
 
 _A preencher ao iniciar `feat/households-core` e `feat/households-invitations`._
-

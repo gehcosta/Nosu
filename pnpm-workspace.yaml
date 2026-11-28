@@ -1,6 +1,10 @@
 # Workspaces JavaScript/TypeScript do monorepo.
 # O back-end (.NET) vive em apps/api e é ignorado pelo pnpm por não ter package.json.
 packages:
-  - "apps/*"
-  - "packages/*"
+  - 'apps/*'
+  - 'packages/*'
 
+verifyDepsBeforeRun: false
+
+allowBuilds:
+  lefthook: true

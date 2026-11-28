@@ -1,10 +1,10 @@
 # 09 — Pendências e lembretes (`REM`)
 
-| Item | Valor |
-|---|---|
-| Fase | 3 |
+| Item            | Valor       |
+| --------------- | ----------- |
+| Fase            | 3           |
 | Módulo back-end | `Reminders` |
-| Status | Proposto |
+| Status          | Proposto    |
 
 ## Objetivo
 
@@ -20,15 +20,15 @@ Garantir que nada importante da casa seja esquecido: pendências avulsas, avisos
 
 ## Requisitos funcionais
 
-| Código | Requisito |
-|---|---|
+| Código | Requisito                                                                         |
+| ------ | --------------------------------------------------------------------------------- |
 | REM-01 | Cadastrar pendência com título, descrição, responsável opcional e prazo opcional. |
-| REM-02 | Marcar pendência como concluída e reabrir. |
-| REM-03 | Publicar aviso importante para todos os moradores, com fixação no topo. |
-| REM-04 | Criar lembrete com data e horário, para si ou para outros membros. |
-| REM-05 | Lembretes podem se repetir (diário, semanal, mensal). |
-| REM-06 | Notificar os destinatários no horário do lembrete. |
-| REM-07 | Listar pendentes e concluídos com filtros. |
+| REM-02 | Marcar pendência como concluída e reabrir.                                        |
+| REM-03 | Publicar aviso importante para todos os moradores, com fixação no topo.           |
+| REM-04 | Criar lembrete com data e horário, para si ou para outros membros.                |
+| REM-05 | Lembretes podem se repetir (diário, semanal, mensal).                             |
+| REM-06 | Notificar os destinatários no horário do lembrete.                                |
+| REM-07 | Listar pendentes e concluídos com filtros.                                        |
 
 ## Regras de negócio
 
@@ -43,4 +43,3 @@ Garantir que nada importante da casa seja esquecido: pendências avulsas, avisos
 ## Detalhamento
 
 _A preencher no início da Fase 3._
-

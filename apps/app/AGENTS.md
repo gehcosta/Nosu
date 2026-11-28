@@ -39,4 +39,3 @@ pnpm --filter app typecheck
 pnpm --filter app test
 pnpm --filter app build      # export web para a Vercel (dist/)
 ```
-

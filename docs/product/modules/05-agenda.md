@@ -1,10 +1,10 @@
 # 05 — Agenda compartilhada (`AGD`)
 
-| Item | Valor |
-|---|---|
-| Fase | 3 |
+| Item            | Valor      |
+| --------------- | ---------- |
+| Fase            | 3          |
 | Módulo back-end | `Calendar` |
-| Status | Proposto |
+| Status          | Proposto   |
 
 ## Objetivo
 
@@ -21,16 +21,16 @@ Reunir os compromissos da casa e dos moradores em uma agenda única, reduzindo c
 
 ## Requisitos funcionais
 
-| Código | Requisito |
-|---|---|
-| AGD-01 | Criar evento com título, descrição, local, início, fim (ou dia inteiro). |
+| Código | Requisito                                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------- |
+| AGD-01 | Criar evento com título, descrição, local, início, fim (ou dia inteiro).                                    |
 | AGD-02 | Definir o evento como individual (visível a todos, com um participante) ou coletivo (vários participantes). |
-| AGD-03 | Cadastrar datas importantes com repetição anual. |
-| AGD-04 | Visualizar a agenda por dia, semana e mês. |
-| AGD-05 | Configurar lembretes antes do evento (ex.: 15 min, 1 h, 1 dia). |
-| AGD-06 | Editar/excluir eventos; eventos recorrentes permitem alterar uma ocorrência ou todas as futuras. |
-| AGD-07 | Exibir na agenda os vencimentos financeiros e tarefas (camadas opcionais). |
-| AGD-08 | Exportar evento em formato iCalendar (.ics). |
+| AGD-03 | Cadastrar datas importantes com repetição anual.                                                            |
+| AGD-04 | Visualizar a agenda por dia, semana e mês.                                                                  |
+| AGD-05 | Configurar lembretes antes do evento (ex.: 15 min, 1 h, 1 dia).                                             |
+| AGD-06 | Editar/excluir eventos; eventos recorrentes permitem alterar uma ocorrência ou todas as futuras.            |
+| AGD-07 | Exibir na agenda os vencimentos financeiros e tarefas (camadas opcionais).                                  |
+| AGD-08 | Exportar evento em formato iCalendar (.ics).                                                                |
 
 ## Regras de negócio
 
@@ -45,4 +45,3 @@ Reunir os compromissos da casa e dos moradores em uma agenda única, reduzindo c
 ## Detalhamento
 
 _A preencher no início da Fase 3._
-

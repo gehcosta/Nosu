@@ -19,4 +19,3 @@ O back-end será hospedado no Google Cloud Run, que executa imagens de container
 - Nenhum Dockerfile para manter no início; configuração da imagem via propriedades MSBuild (`ContainerBaseImage`, `ContainerPort`…).
 - Imagem OCI padrão: roda também em VPS (Podman) ou AWS, preservando a portabilidade.
 - Testes de integração dependem de rede e de credenciais Neon no CI.
-

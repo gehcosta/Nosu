@@ -2,17 +2,17 @@
 
 ## Visão
 
-| Componente | Serviço | Região |
-|---|---|---|
-| Front-end web | **Vercel** (deploy via integração GitHub; preview por PR) | Edge global |
-| Back-end | **Google Cloud Run** | `southamerica-east1` (São Paulo) |
-| Imagens | **Artifact Registry** | `southamerica-east1` |
-| Banco | **Neon Postgres** | AWS `sa-east-1` (São Paulo) |
-| Segredos | **Secret Manager** (GCP) · Environment Variables (Vercel) | — |
-| Agendamentos | **Cloud Scheduler** → endpoints `/internal/*` (OIDC) | `southamerica-east1` |
-| Observabilidade | Cloud Logging, Cloud Trace (via OpenTelemetry) | — |
-| E-mail | Resend | — |
-| Código e CI/CD | **GitHub** + GitHub Actions | — |
+| Componente      | Serviço                                                   | Região                           |
+| --------------- | --------------------------------------------------------- | -------------------------------- |
+| Front-end web   | **Vercel** (deploy via integração GitHub; preview por PR) | Edge global                      |
+| Back-end        | **Google Cloud Run**                                      | `southamerica-east1` (São Paulo) |
+| Imagens         | **Artifact Registry**                                     | `southamerica-east1`             |
+| Banco           | **Neon Postgres**                                         | AWS `sa-east-1` (São Paulo)      |
+| Segredos        | **Secret Manager** (GCP) · Environment Variables (Vercel) | —                                |
+| Agendamentos    | **Cloud Scheduler** → endpoints `/internal/*` (OIDC)      | `southamerica-east1`             |
+| Observabilidade | Cloud Logging, Cloud Trace (via OpenTelemetry)            | —                                |
+| E-mail          | Resend                                                    | —                                |
+| Código e CI/CD  | **GitHub** + GitHub Actions                               | —                                |
 
 ## Build do container **sem Docker** (ADR-0008)
 
@@ -49,13 +49,13 @@ flowchart LR
 
 ## Configuração do Cloud Run (inicial)
 
-| Parâmetro | Valor inicial |
-|---|---|
-| CPU / memória | 1 vCPU / 512 MiB |
-| Instâncias mín./máx. | 0 / 3 |
-| Concorrência | 80 |
-| Ingress | Todos (protegido por auth na aplicação) |
-| Variáveis | `ASPNETCORE_ENVIRONMENT=Production`; segredos montados do Secret Manager |
+| Parâmetro            | Valor inicial                                                            |
+| -------------------- | ------------------------------------------------------------------------ |
+| CPU / memória        | 1 vCPU / 512 MiB                                                         |
+| Instâncias mín./máx. | 0 / 3                                                                    |
+| Concorrência         | 80                                                                       |
+| Ingress              | Todos (protegido por auth na aplicação)                                  |
+| Variáveis            | `ASPNETCORE_ENVIRONMENT=Production`; segredos montados do Secret Manager |
 
 ## Vercel
 
@@ -64,10 +64,9 @@ flowchart LR
 
 ## Caminho de escala / migração
 
-| Gatilho | Ação |
-|---|---|
-| Cold start incomodando | `min-instances=1` no Cloud Run |
-| Custo/limites da Vercel | Servir o export estático em VPS (Nginx/Caddy) ou AWS S3 + CloudFront |
-| Sair do GCP | Mesma imagem OCI em VPS (Podman/systemd), AWS App Runner ou ECS Fargate |
-| Banco | Neon pago ou AWS RDS Postgres (mesmo dialeto, migrations iguais) |
-
+| Gatilho                 | Ação                                                                    |
+| ----------------------- | ----------------------------------------------------------------------- |
+| Cold start incomodando  | `min-instances=1` no Cloud Run                                          |
+| Custo/limites da Vercel | Servir o export estático em VPS (Nginx/Caddy) ou AWS S3 + CloudFront    |
+| Sair do GCP             | Mesma imagem OCI em VPS (Podman/systemd), AWS App Runner ou ECS Fargate |
+| Banco                   | Neon pago ou AWS RDS Postgres (mesmo dialeto, migrations iguais)        |

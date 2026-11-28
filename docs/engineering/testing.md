@@ -2,14 +2,14 @@
 
 ## Pirâmide
 
-| Nível | O quê | Ferramentas | Onde roda |
-|---|---|---|---|
-| Unitário (back) | Domain (agregados, value objects, regras) e Application (handlers com dublês) | xUnit v3, Shouldly, NSubstitute | Local e CI |
-| Arquitetura | Regras de dependência entre camadas e módulos | NetArchTest | Local e CI |
-| Integração (back) | Endpoints + EF Core + Postgres real | xUnit, `WebApplicationFactory`, **branch Neon** | CI (branch do PR) e local (branch `dev`) |
-| Unitário/componente (front) | Hooks, componentes, schemas | Jest, React Native Testing Library | Local e CI |
-| E2E web | Fluxos críticos (login, criar tarefa, curtir) | Playwright | CI (contra preview) |
-| E2E nativo (futuro) | Fluxos críticos no app | Maestro | CI (Fase 5) |
+| Nível                       | O quê                                                                         | Ferramentas                                     | Onde roda                                |
+| --------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------- |
+| Unitário (back)             | Domain (agregados, value objects, regras) e Application (handlers com dublês) | xUnit v3, Shouldly, NSubstitute                 | Local e CI                               |
+| Arquitetura                 | Regras de dependência entre camadas e módulos                                 | NetArchTest                                     | Local e CI                               |
+| Integração (back)           | Endpoints + EF Core + Postgres real                                           | xUnit, `WebApplicationFactory`, **branch Neon** | CI (branch do PR) e local (branch `dev`) |
+| Unitário/componente (front) | Hooks, componentes, schemas                                                   | Jest, React Native Testing Library              | Local e CI                               |
+| E2E web                     | Fluxos críticos (login, criar tarefa, curtir)                                 | Playwright                                      | CI (contra preview)                      |
+| E2E nativo (futuro)         | Fluxos críticos no app                                                        | Maestro                                         | CI (Fase 5)                              |
 
 ## Diretrizes
 
@@ -33,4 +33,3 @@ dotnet test apps/api/Nosu.slnx                                  # todos os teste
 dotnet test apps/api/Nosu.slnx --filter "Category!=Integration" # sem banco
 pnpm test                                                       # testes do front (turbo)
 ```
-

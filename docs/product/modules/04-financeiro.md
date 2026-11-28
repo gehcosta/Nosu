@@ -1,10 +1,10 @@
 # 04 — Financeiro doméstico (`FIN`)
 
-| Item | Valor |
-|---|---|
-| Fase | 2 |
+| Item            | Valor     |
+| --------------- | --------- |
+| Fase            | 2         |
 | Módulo back-end | `Finance` |
-| Status | Proposto |
+| Status          | Proposto  |
 
 ## Objetivo
 
@@ -21,19 +21,19 @@ Dar transparência às finanças da casa: receitas, despesas compartilhadas e in
 
 ## Requisitos funcionais
 
-| Código | Requisito |
-|---|---|
-| FIN-01 | Registrar receitas e despesas com valor, data, categoria e descrição. |
-| FIN-02 | Classificar o lançamento como **da casa** (compartilhado) ou **pessoal** (individual). |
-| FIN-03 | Cadastrar despesas fixas/recorrentes que geram lançamentos automaticamente. |
-| FIN-04 | Dividir uma despesa da casa entre membros: igualmente, por percentual ou por valor. |
-| FIN-05 | Registrar quem pagou a despesa e os pagamentos de cada parte. |
-| FIN-06 | Controlar vencimentos com status: a vencer, vencida, paga. |
-| FIN-07 | Mostrar saldo entre membros (quem deve a quem) e registrar acertos. |
+| Código | Requisito                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------------- |
+| FIN-01 | Registrar receitas e despesas com valor, data, categoria e descrição.                                |
+| FIN-02 | Classificar o lançamento como **da casa** (compartilhado) ou **pessoal** (individual).               |
+| FIN-03 | Cadastrar despesas fixas/recorrentes que geram lançamentos automaticamente.                          |
+| FIN-04 | Dividir uma despesa da casa entre membros: igualmente, por percentual ou por valor.                  |
+| FIN-05 | Registrar quem pagou a despesa e os pagamentos de cada parte.                                        |
+| FIN-06 | Controlar vencimentos com status: a vencer, vencida, paga.                                           |
+| FIN-07 | Mostrar saldo entre membros (quem deve a quem) e registrar acertos.                                  |
 | FIN-08 | Calculadora financeira para simulações (ex.: divisão de nova conta, meta de economia, parcelamento). |
-| FIN-09 | Resumo mensal: receitas, despesas por categoria, saldo, comparação com meses anteriores. |
-| FIN-10 | Histórico financeiro com filtros por período, categoria, escopo e membro. |
-| FIN-11 | Gerenciar categorias da residência (padrões + personalizadas). |
+| FIN-09 | Resumo mensal: receitas, despesas por categoria, saldo, comparação com meses anteriores.             |
+| FIN-10 | Histórico financeiro com filtros por período, categoria, escopo e membro.                            |
+| FIN-11 | Gerenciar categorias da residência (padrões + personalizadas).                                       |
 
 ## Regras de negócio
 
@@ -53,4 +53,3 @@ Dar transparência às finanças da casa: receitas, despesas compartilhadas e in
 ## Detalhamento
 
 _A preencher no início da Fase 2._
-

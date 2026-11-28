@@ -3,27 +3,28 @@
 ## Estratégia
 
 Um **único código** em Expo/React Native:
+
 - **Agora:** export web (`expo export -p web`) publicado na **Vercel**, responsivo e instalável como PWA.
 - **Futuro:** builds Android/iOS via **EAS Build**, sem reescrita (ADR-0005).
 
 ## Stack
 
-| Preocupação | Escolha |
-|---|---|
-| Framework | Expo (SDK mais recente estável) + **Expo Router** (rotas por arquivo, deep linking) |
-| Linguagem | TypeScript `strict` |
-| Estilo | **NativeWind** (Tailwind para RN) + design tokens em `packages/ui` |
-| Componentes | Biblioteca própria em `packages/ui` (primitivas acessíveis, web + nativo) |
-| Estado do servidor | **TanStack Query** (cache, invalidação, updates otimistas) |
-| Estado local/UI | **Zustand** (sessão, preferências, residência ativa) |
-| Formulários | React Hook Form + **Zod** |
-| Cliente HTTP | Gerado do OpenAPI em `packages/api-client` |
-| i18n | i18next + react-i18next (pt-BR) |
-| Datas | `date-fns` + `date-fns-tz` (fuso da residência) |
-| Armazenamento seguro | Web: memória + cookie httpOnly; nativo: `expo-secure-store` |
-| Ícones | `lucide-react-native` |
-| Testes | Jest + React Native Testing Library; Playwright (E2E web); Maestro (E2E nativo, futuro) |
-| Qualidade | ESLint (config Expo) + Prettier + `tsc --noEmit` |
+| Preocupação          | Escolha                                                                                 |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| Framework            | Expo (SDK mais recente estável) + **Expo Router** (rotas por arquivo, deep linking)     |
+| Linguagem            | TypeScript `strict`                                                                     |
+| Estilo               | **NativeWind** (Tailwind para RN) + design tokens em `packages/ui`                      |
+| Componentes          | Biblioteca própria em `packages/ui` (primitivas acessíveis, web + nativo)               |
+| Estado do servidor   | **TanStack Query** (cache, invalidação, updates otimistas)                              |
+| Estado local/UI      | **Zustand** (sessão, preferências, residência ativa)                                    |
+| Formulários          | React Hook Form + **Zod**                                                               |
+| Cliente HTTP         | Gerado do OpenAPI em `packages/api-client`                                              |
+| i18n                 | i18next + react-i18next (pt-BR)                                                         |
+| Datas                | `date-fns` + `date-fns-tz` (fuso da residência)                                         |
+| Armazenamento seguro | Web: memória + cookie httpOnly; nativo: `expo-secure-store`                             |
+| Ícones               | `lucide-react-native`                                                                   |
+| Testes               | Jest + React Native Testing Library; Playwright (E2E web); Maestro (E2E nativo, futuro) |
+| Qualidade            | ESLint (config Expo) + Prettier + `tsc --noEmit`                                        |
 
 ## Estrutura
 
@@ -71,7 +72,6 @@ apps/app/
 
 ## Comunicação com a API
 
-- Web: a Vercel faz **rewrite** de `/api/*` para o Cloud Run, tornando a API *same-origin* (cookies first-party, sem CORS complexo). Ver `security.md`.
+- Web: a Vercel faz **rewrite** de `/api/*` para o Cloud Run, tornando a API _same-origin_ (cookies first-party, sem CORS complexo). Ver `security.md`.
 - Nativo: chama a URL da API diretamente com `Authorization: Bearer`.
 - URL base via variável `EXPO_PUBLIC_API_URL`.
-
