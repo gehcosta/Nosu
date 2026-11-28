@@ -2,7 +2,7 @@
 
 Regras para trabalhar no back-end. Complementa o `AGENTS.md` da raiz. Referência completa: `docs/architecture/backend.md`.
 
-> **Status:** esqueleto ainda não criado (branch planejada `feat/api-skeleton`). Ao criá-lo, siga exatamente a estrutura abaixo.
+> **Status:** esqueleto base implementado (`Nosu.Api`, `BuildingBlocks`, `ArchitectureTests`, `IntegrationTests`). Ao adicionar módulos, use a skill `new-module` e siga a estrutura abaixo.
 
 ## Estrutura
 
@@ -32,7 +32,7 @@ apps/api/
 
 ```powershell
 dotnet build Nosu.slnx
-dotnet test Nosu.slnx
+dotnet test --solution Nosu.slnx
 dotnet format Nosu.slnx
 dotnet run --project src/Nosu.Api
 dotnet ef migrations add <Name> --project src/Modules/<M>/Nosu.Modules.<M>.Infrastructure --startup-project src/Nosu.Api --context <M>DbContext

@@ -29,7 +29,7 @@
 ## Comandos
 
 ```powershell
-dotnet test apps/api/Nosu.slnx                                  # todos os testes do back
-dotnet test apps/api/Nosu.slnx --filter "Category!=Integration" # sem banco
+dotnet test --solution apps/api/Nosu.slnx                                         # todos os testes do back
+dotnet test --solution apps/api/Nosu.slnx -- --filter-not-trait "Category=Integration" # sem banco
 pnpm test                                                       # testes do front (turbo)
 ```

@@ -62,8 +62,8 @@ Regras específicas por app: `apps/api/AGENTS.md` e `apps/app/AGENTS.md`.
 ```powershell
 pnpm install                     # dependências JS + git hooks
 pnpm dev                         # sobe apps JS (turbo)
-dotnet build apps/api/Nosu.slnx  # compila o back-end
-dotnet test  apps/api/Nosu.slnx  # testes do back-end
+dotnet build apps/api/Nosu.slnx             # compila o back-end
+dotnet test --solution apps/api/Nosu.slnx   # testes do back-end
 pnpm check:branch                # valida o nome da branch atual
 ```
 

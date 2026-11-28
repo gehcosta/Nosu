@@ -16,7 +16,7 @@ flowchart LR
 | Entrega                                                                                       | Branch sugerida       | Status |
 | --------------------------------------------------------------------------------------------- | --------------------- | ------ |
 | Monorepo, convenções, knowledge base                                                          | `feat/project-setup`  | ✅     |
-| Esqueleto do back-end .NET 10 (host, building blocks, health, OpenAPI, testes de arquitetura) | `feat/api-skeleton`   | ⏳     |
+| Esqueleto do back-end .NET 10 (host, building blocks, health, OpenAPI, testes de arquitetura) | `feat/api-skeleton`   | ✅     |
 | Esqueleto do front-end Expo (rotas, tema, i18n, api-client)                                   | `feat/app-skeleton`   | ⏳     |
 | CI (build/test) e CD (Cloud Run + Vercel), banco Neon com branches                            | `feat/ci-cd-pipeline` | ⏳     |
 

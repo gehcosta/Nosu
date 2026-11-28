@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nosu.Api/Nosu.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Nosu.SharedKernel/Nosu.SharedKernel.csproj" />
+    <Project Path="src/BuildingBlocks/Nosu.BuildingBlocks.Application/Nosu.BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/Nosu.BuildingBlocks.Infrastructure/Nosu.BuildingBlocks.Infrastructure.csproj" />
+    <Project Path="src/BuildingBlocks/Nosu.BuildingBlocks.Presentation/Nosu.BuildingBlocks.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nosu.ArchitectureTests/Nosu.ArchitectureTests.csproj" />
+    <Project Path="tests/Nosu.IntegrationTests/Nosu.IntegrationTests.csproj" />
+  </Folder>
+</Solution>
