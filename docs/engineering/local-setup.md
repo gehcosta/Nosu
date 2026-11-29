@@ -26,29 +26,33 @@ pnpm install          # dependências JS + instala os git hooks (Lefthook)
 
 ## 3. Banco de dados (Neon)
 
-1. Crie o projeto **nosu** no Neon, região **AWS São Paulo (sa-east-1)**.
-2. Crie o branch **`dev`** a partir de `main`.
-3. Copie a connection string **pooled** do branch `dev`.
-4. Configure no back-end (quando o esqueleto existir):
+1. Defina a senha do banco na variável de ambiente de usuário **`POSTGRE_CONNSTRING_PASS`**:
+   ```powershell
+   [Environment]::SetEnvironmentVariable("POSTGRE_CONNSTRING_PASS", "<sua-senha-neon>", "User")
+   ```
+2. Em desenvolvimento (`apps/api/src/Nosu.Api/appsettings.Development.json` e `tools/src/Nosu.Tools.Mcp/appsettings.json`), a connection string usa o placeholder `{senha}` (substituído automaticamente em memória por `POSTGRE_CONNSTRING_PASS`, com suporte a `sslmode=require` e `channel_binding=require`).
+3. Caso queira apontar para um branch pessoal do Neon sem alterar arquivos versionados, sobrescreva via `user-secrets`:
    ```powershell
    cd apps/api/src/Nosu.Api
-   dotnet user-secrets set "ConnectionStrings:Nosu" "<connection-string-dev>"
+   dotnet user-secrets set "ConnectionStrings:Nosu" "postgresql://<user>:{senha}@<endpoint>-pooler.<regiao>.aws.neon.tech/<db>?sslmode=require&channel_binding=require"
    ```
 
 ## 4. Executar
 
 ```powershell
-dotnet run --project apps/api/src/Nosu.Api   # API
-pnpm --filter app dev                        # Front (Expo; tecla "w" abre a web)
+dotnet run --project apps/api/src/Nosu.Api          # API (/health e /health/ready)
+pnpm --filter app dev                               # Front (Expo; tecla "w" abre a web)
+dotnet test --solution tools/Nosu.Tools.slnx        # Valida o servidor MCP (ferramenta Queryn)
 ```
 
 ## 5. Variáveis de ambiente
 
-| Onde                                | Variável                 | Descrição                                   |
-| ----------------------------------- | ------------------------ | ------------------------------------------- |
-| API (user-secrets / Secret Manager) | `ConnectionStrings:Nosu` | Connection string Neon (pooled)             |
-| API                                 | `Jwt:SigningKey`         | Chave de assinatura do JWT (≥ 256 bits)     |
-| API                                 | `Email:ResendApiKey`     | Chave do provedor de e-mail                 |
-| App (`apps/app/.env.local`)         | `EXPO_PUBLIC_API_URL`    | URL da API (local: `http://localhost:5000`) |
+| Onde                                  | Variável                  | Descrição                                                   |
+| ------------------------------------- | ------------------------- | ----------------------------------------------------------- |
+| Ambiente do usuário / processo        | `POSTGRE_CONNSTRING_PASS` | Senha do PostgreSQL injetada no placeholder `{senha}`       |
+| API e MCP (`user-secrets` / ambiente) | `ConnectionStrings:Nosu`  | Connection string Neon (pooled, formato URI ou chave-valor) |
+| API                                   | `Jwt:SigningKey`          | Chave de assinatura do JWT (≥ 256 bits)                     |
+| API                                   | `Email:ResendApiKey`      | Chave do provedor de e-mail                                 |
+| App (`apps/app/.env.local`)           | `EXPO_PUBLIC_API_URL`     | URL da API (local: `http://localhost:5000`)                 |
 
 Modelos ficam em arquivos `.env.example` (versionados); valores reais nunca são commitados.

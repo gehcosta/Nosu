@@ -31,6 +31,7 @@ nosu/
 │   ├── api/           # Back-end .NET 10
 │   └── app/           # Front-end Expo (web + nativo)
 ├── packages/          # Pacotes TS compartilhados (api-client, ui, config)
+├── tools/             # Servidor MCP em .NET 10 para suporte técnico e E2E (Queryn, etc.)
 ├── infra/             # Configuração de deploy (Cloud Run, Vercel, Neon)
 └── scripts/           # Utilitários do repositório
 ```
