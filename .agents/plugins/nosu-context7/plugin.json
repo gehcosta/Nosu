@@ -1,0 +1,11 @@
+{
+  "name": "nosu-context7",
+  "displayName": "Nōsu Context7 Docs",
+  "description": "Consulta documentação oficial atualizada e exemplos específicos por versão via Context7 MCP para as tecnologias do Nōsu (.NET 10, EF Core 10, Expo SDK 58, React 19, Zod 4, TanStack Query 5).",
+  "homepage": "https://context7.com",
+  "suggestedPrompts": [
+    "Consulte no Context7 a documentação do EF Core 10 e Npgsql para mapear uma entidade com xmin e snake_case",
+    "Verifique no Context7 os padrões do Expo Router 58 e TanStack Query v5 antes de criar esta tela",
+    "Valide no Context7 a sintaxe atual do Zod v4 com React Hook Form v7 para este formulário"
+  ]
+}

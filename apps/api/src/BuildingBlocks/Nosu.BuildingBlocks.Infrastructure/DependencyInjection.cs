@@ -1,16 +1,23 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Nosu.BuildingBlocks.Application.Abstractions;
 using Nosu.BuildingBlocks.Infrastructure.Authentication;
+using Nosu.BuildingBlocks.Infrastructure.Persistence;
 using Nosu.BuildingBlocks.Infrastructure.Persistence.Interceptors;
 using Nosu.BuildingBlocks.Infrastructure.Tenancy;
+using Npgsql;
 
 namespace Nosu.BuildingBlocks.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructureBuildingBlocks(this IServiceCollection services)
+    public static IServiceCollection AddInfrastructureBuildingBlocks(
+        this IServiceCollection services,
+        IConfiguration? configuration = null)
     {
+        ArgumentNullException.ThrowIfNull(services);
+
         services.TryAddSingleton(TimeProvider.System);
         services.AddHttpContextAccessor();
 
@@ -21,6 +28,17 @@ public static class DependencyInjection
 
         services.TryAddScoped<IHouseholdMembershipVerifier, DenyAllHouseholdMembershipVerifier>();
         services.AddScoped<AuditableEntityInterceptor>();
+
+        if (configuration is not null &&
+            PostgresConnectionStringResolver.TryResolve(configuration, out var resolvedConnectionString) &&
+            !string.IsNullOrWhiteSpace(resolvedConnectionString))
+        {
+            services.TryAddSingleton(_ => new NpgsqlDataSourceBuilder(resolvedConnectionString).Build());
+        }
+
+        services
+            .AddHealthChecks()
+            .AddCheck<PostgresConnectivityHealthCheck>("postgres", tags: ["ready"]);
 
         return services;
     }

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Nosu.Api.Extensions;
 using Nosu.Api.Middleware;
 using Nosu.BuildingBlocks.Application;
@@ -28,7 +29,7 @@ builder.Services.AddMediator(options =>
 
 builder.Services
     .AddApplicationBuildingBlocks(typeof(Program).Assembly)
-    .AddInfrastructureBuildingBlocks()
+    .AddInfrastructureBuildingBlocks(builder.Configuration)
     .AddEndpoints(typeof(Program).Assembly)
     .AddNosuOpenApi()
     .AddNosuSecurity(builder.Configuration);
@@ -51,7 +52,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapNosuOpenApi();
-app.MapHealthChecks("/health").AllowAnonymous();
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready"),
+}).AllowAnonymous();
 app.MapEndpoints();
 
 await app.RunAsync();

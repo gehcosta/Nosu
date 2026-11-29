@@ -32,6 +32,7 @@ Execute este fluxo sempre que iniciar uma nova entrega no Nōsu.
      `docs(kb): refine <module> requirements for <feature>`
 
 4. **Implemente seguindo a arquitetura**
+   - Documentação de bibliotecas: acione a skill `context7-docs` (servidor MCP Context7) ao trabalhar com APIs sensíveis a versão (`.NET 10`, `EF Core 10`, `Mediator 3`, `Expo SDK 58`, `React 19`, `Zod v4`, `TanStack Query v5`, etc.).
    - Back-end (`apps/api`): respeite `apps/api/AGENTS.md` e `docs/architecture/backend.md` (Domain → Application → Infrastructure/Presentation, isolamento por `HouseholdId`, Result pattern).
    - Front-end (`apps/app`): respeite `apps/app/AGENTS.md` e `docs/architecture/frontend.md` (Expo Router, `packages/api-client`, TanStack Query, i18n pt-BR).
 
