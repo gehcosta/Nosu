@@ -49,6 +49,7 @@ export default {
         'ui',
         'api-client',
         'db',
+        'tools',
         'infra',
         'ci',
         'deps',

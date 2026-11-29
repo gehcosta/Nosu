@@ -16,6 +16,10 @@ pre-commit:
       root: 'apps/api/'
       glob: '*.cs'
       run: dotnet format Nosu.slnx --verify-no-changes --include {staged_files}
+    dotnet-format-tools:
+      root: 'tools/'
+      glob: '*.cs'
+      run: dotnet format Nosu.Tools.slnx --verify-no-changes --include {staged_files}
 
 pre-push:
   commands:

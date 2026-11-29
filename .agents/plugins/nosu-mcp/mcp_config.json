@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "nosu-tools": {
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "tools/src/Nosu.Tools.Mcp/Nosu.Tools.Mcp.csproj",
+        "--no-launch-profile"
+      ]
+    }
+  }
+}
