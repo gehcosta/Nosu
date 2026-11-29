@@ -25,7 +25,7 @@ Detalhes e justificativas em [docs/architecture](docs/architecture/overview.md) 
 ```
 nosu/
 ├── AGENTS.md          # Regras para agentes de IA (comece por aqui)
-├── .agents/skills/    # Fluxos executáveis por IA (nova feature, novo módulo, ADR…)
+├── .agents/           # Plugins MCP (Queryn, Context7) e skills executáveis por IA
 ├── docs/              # Knowledge base: produto, arquitetura, engenharia
 ├── apps/
 │   ├── api/           # Back-end .NET 10

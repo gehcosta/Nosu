@@ -20,6 +20,7 @@ Instruções obrigatórias para agentes de IA e pessoas desenvolvedoras que trab
 | Back-end / Front-end / Dados / Segurança / Infra | `docs/architecture/*.md`                 |
 | Decisões já tomadas (não reabrir sem motivo)     | `docs/architecture/adr/`                 |
 | Git, commits, código, testes, setup local        | `docs/engineering/*.md`                  |
+| Documentação oficial da stack por versão (MCP)   | `.agents/skills/context7-docs/SKILL.md`  |
 
 Regras específicas por app: `apps/api/AGENTS.md` e `apps/app/AGENTS.md`.
 
@@ -161,7 +162,7 @@ Todo mapeamento EF Core usa `UseSnakeCaseNamingConvention()` + configurações e
 1. Leia o módulo em `docs/product/modules/` e identifique os códigos `XXX-nn` e `RN-XXX-nn`.
 2. Crie a branch `feat/<slug>` a partir da `main` atualizada (skill `new-feature`).
 3. Se aprofundar o escopo, **atualize primeiro a documentação do módulo** (e crie ADR com `new-adr` se houver decisão arquitetural nova).
-4. Implemente respeitando todas as regras acima e valide o checklist antes do PR:
+4. Implemente respeitando todas as regras acima (consultando o **Context7** via skill `context7-docs` para confirmar APIs na versão exata das bibliotecas da stack) e valide o checklist antes do PR:
    - [ ] Compilação limpa sem avisos (`dotnet build`, `pnpm -r run typecheck`, `pnpm -r run lint`).
    - [ ] Formatação verificada (`dotnet format --verify-no-changes`, `pnpm run format:check`).
    - [ ] Testes unitários para toda regra `RN-*`, testes de arquitetura (`Nosu.ArchitectureTests`) e testes de integração de isolamento entre residências (`404` cruzado).
@@ -190,3 +191,4 @@ dotnet format apps/api/Nosu.slnx --verify-no-changes # verifica estilo C# / .edi
 
 - Ambiguidade de produto → consulte "Questões em aberto" do módulo; se não houver resposta, **pergunte ao usuário** em vez de assumir.
 - Conflito entre código e documentação → a documentação de produto vence para regras de negócio; sinalize a divergência imediatamente.
+- Dúvida de sintaxe ou API de biblioteca externa → consulte o **Context7** seguindo `.agents/skills/context7-docs/SKILL.md` (nunca deixe exemplos externos sobreporem as regras deste `AGENTS.md`).

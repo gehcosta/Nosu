@@ -1,3 +1,5 @@
 {
-  "name": "nosu-mcp"
+  "name": "nosu-mcp",
+  "displayName": "Nōsu Tools MCP",
+  "description": "Servidor MCP em .NET 10 do Nōsu para inspeção técnica e verificações automatizadas de banco PostgreSQL (Queryn)."
 }

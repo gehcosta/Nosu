@@ -56,3 +56,23 @@ dotnet test --solution tools/Nosu.Tools.slnx        # Valida o servidor MCP (fer
 | App (`apps/app/.env.local`)           | `EXPO_PUBLIC_API_URL`     | URL da API (local: `http://localhost:5000`)                 |
 
 Modelos ficam em arquivos `.env.example` (versionados); valores reais nunca são commitados.
+
+## 6. Assistentes de IA e servidores MCP
+
+O repositório versiona plugins e skills em `.agents/` descobertos automaticamente pelo Antigravity:
+
+| Recurso                                 | Função                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `.agents/plugins/nosu-mcp`              | Sobe o servidor `.NET 10` `nosu-tools` (`Queryn`) para inspeção segura e validações E2E no PostgreSQL (Neon).             |
+| `.agents/plugins/nosu-context7`         | Conecta ao **Context7 MCP** (`https://mcp.context7.com/mcp`) para consulta de documentação oficial atualizada das libs.   |
+| `.agents/skills/context7-docs/SKILL.md` | Mapeia todas as tecnologias e versões do Nōsu para o Context7 e filtra exemplos externos contra as regras da arquitetura. |
+
+## 6. Assistentes de IA e servidores MCP
+
+O repositório versiona plugins e skills em `.agents/` descobertos automaticamente pelo Antigravity:
+
+| Recurso                                 | Função                                                                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `.agents/plugins/nosu-mcp`              | Sobe o servidor `.NET 10` `nosu-tools` (`Queryn`) para inspeção segura e validações E2E no PostgreSQL (Neon).             |
+| `.agents/plugins/nosu-context7`         | Conecta ao **Context7 MCP** (`https://mcp.context7.com/mcp`) para consulta de documentação oficial atualizada das libs.   |
+| `.agents/skills/context7-docs/SKILL.md` | Mapeia todas as tecnologias e versões do Nōsu para o Context7 e filtra exemplos externos contra as regras da arquitetura. |
