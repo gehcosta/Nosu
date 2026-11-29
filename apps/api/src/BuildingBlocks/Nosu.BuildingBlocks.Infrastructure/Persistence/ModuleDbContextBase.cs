@@ -29,7 +29,7 @@ public abstract class ModuleDbContextBase(
             builder.HasKey(x => x.Id);
             builder.Property(x => x.Type).HasMaxLength(500).IsRequired();
             builder.Property(x => x.Content).IsRequired();
-            builder.HasIndex(x => x.ProcessedOnUtc);
+            builder.HasIndex(x => x.ProcessedAt);
         });
 
         ApplyGlobalFilters(modelBuilder);
@@ -65,7 +65,7 @@ public abstract class ModuleDbContextBase(
 
             if (isSoftDeletable)
             {
-                var deletedAt = Expression.Property(parameter, nameof(ISoftDeletable.DeletedAtUtc));
+                var deletedAt = Expression.Property(parameter, nameof(ISoftDeletable.DeletedAt));
                 var notDeleted = Expression.Equal(
                     deletedAt,
                     Expression.Constant(null, typeof(DateTimeOffset?)));

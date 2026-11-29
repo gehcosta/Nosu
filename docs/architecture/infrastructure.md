@@ -1,18 +1,20 @@
 # Arquitetura — Infraestrutura e deploy
 
-## Visão
+## Visão e convenção de nomes de recursos
 
-| Componente      | Serviço                                                   | Região                           |
-| --------------- | --------------------------------------------------------- | -------------------------------- |
-| Front-end web   | **Vercel** (deploy via integração GitHub; preview por PR) | Edge global                      |
-| Back-end        | **Google Cloud Run**                                      | `southamerica-east1` (São Paulo) |
-| Imagens         | **Artifact Registry**                                     | `southamerica-east1`             |
-| Banco           | **Neon Postgres**                                         | AWS `sa-east-1` (São Paulo)      |
-| Segredos        | **Secret Manager** (GCP) · Environment Variables (Vercel) | —                                |
-| Agendamentos    | **Cloud Scheduler** → endpoints `/internal/*` (OIDC)      | `southamerica-east1`             |
-| Observabilidade | Cloud Logging, Cloud Trace (via OpenTelemetry)            | —                                |
-| E-mail          | Resend                                                    | —                                |
-| Código e CI/CD  | **GitHub** + GitHub Actions                               | —                                |
+Padrão geral de identificação na nuvem: `nosu-<componente>-<ambiente>` (`dev`, `prev`, `prod`), sempre em `kebab-case`.
+
+| Componente      | Serviço                                      | Padrão de nome / artefato                                                    | Região                    |
+| --------------- | -------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------- |
+| Front-end web   | **Vercel** (preview por PR + produção)       | Projeto `nosu-app`                                                           | Edge global / `gru1`      |
+| Back-end        | **Google Cloud Run**                         | Serviço `nosu-api-<env>` (ex.: `nosu-api-prod`)                              | `southamerica-east1` (SP) |
+| Imagens OCI     | **Artifact Registry**                        | `southamerica-east1-docker.pkg.dev/<project-id>/nosu/api:<git-sha>`          | `southamerica-east1` (SP) |
+| Banco           | **Neon Postgres**                            | Projeto `nosu`; branches `main`, `dev`, `preview/pr-<n>`                     | AWS `sa-east-1` (SP)      |
+| Segredos        | **Secret Manager** (GCP) · Env Vars (Vercel) | `nosu-<env>-<secret>` (ex.: `nosu-prod-db-url`, `nosu-prod-jwt-signing-key`) | —                         |
+| Agendamentos    | **Cloud Scheduler** → `/internal/*` (OIDC)   | `nosu-<env>-<job>` (ex.: `nosu-prod-outbox-process`)                         | `southamerica-east1` (SP) |
+| Observabilidade | **Cloud Logging** e **Cloud Trace** (OTel)   | Service name `nosu-api`                                                      | —                         |
+| E-mail          | **Resend**                                   | Domínio verificado SPF/DKIM/DMARC                                            | —                         |
+| Código e CI/CD  | **GitHub** + **GitHub Actions**              | Autenticação GCP via **Workload Identity Federation** (OIDC, sem chave JSON) | —                         |
 
 ## Build do container **sem Docker** (ADR-0008)
 
@@ -20,16 +22,16 @@ O ambiente não usa Docker. Opções suportadas:
 
 1. **Recomendada — .NET SDK Container Publishing** (no GitHub Actions):
    ```bash
-   dotnet publish src/Nosu.Api -c Release \
+   dotnet publish apps/api/src/Nosu.Api -c Release \
      -t:PublishContainer \
      -p:ContainerRegistry=southamerica-east1-docker.pkg.dev \
      -p:ContainerRepository=<project-id>/nosu/api \
      -p:ContainerImageTag=<git-sha>
    ```
-   O SDK gera e envia a imagem OCI diretamente ao Artifact Registry, sem daemon Docker.
-2. **Alternativa — Cloud Build / buildpacks**: `gcloud run deploy nosu-api --source apps/api`.
+   O SDK gera e envia a imagem OCI diretamente ao Artifact Registry com tag imutável (`<git-sha>` — proibido implantar usando `:latest`).
+2. **Alternativa — Cloud Build / buildpacks**: `gcloud run deploy nosu-api-prod --source apps/api`.
 
-## Pipeline (planejado em `feat/ci-cd-pipeline`)
+## Pipeline e governança de produção (planejado em `feat/ci-cd-pipeline`)
 
 ```mermaid
 flowchart LR
@@ -37,30 +39,33 @@ flowchart LR
     lint --> neon["Cria branch Neon<br/>preview/pr-n"]
     neon --> test["Build + testes<br/>(api e app)"]
     test --> vprev["Vercel Preview"]
-    merge["Merge na main"] --> img["Publica imagem<br/>(PublishContainer)"]
-    img --> mig["Aplica migrations<br/>(Neon main)"]
-    mig --> run["Deploy Cloud Run"]
+    merge["Merge na main"] --> img["Publica imagem<br/>(PublishContainer :git-sha)"]
+    img --> mig["Aplica efbundle<br/>(Neon main direto)"]
+    mig --> run["Deploy Cloud Run<br/>+ health check"]
     merge --> vprod["Vercel Production"]
 ```
 
-- Autenticação do GitHub Actions no GCP via **Workload Identity Federation** (sem chave JSON).
 - Workflows filtrados por caminho (`apps/api/**`, `apps/app/**`, `packages/**`).
-- Branch Neon do PR é excluída ao fechar o PR.
+- Migrations executam como etapa explícita e idempotente (`efbundle` na connection string **direta** do Neon) antes da troca de tráfego da revisão do Cloud Run.
+- Branch Neon do PR (`preview/pr-<n>`) é excluída automaticamente ao fechar o PR.
 
 ## Configuração do Cloud Run (inicial)
 
 | Parâmetro            | Valor inicial                                                            |
 | -------------------- | ------------------------------------------------------------------------ |
 | CPU / memória        | 1 vCPU / 512 MiB                                                         |
-| Instâncias mín./máx. | 0 / 3                                                                    |
-| Concorrência         | 80                                                                       |
-| Ingress              | Todos (protegido por auth na aplicação)                                  |
-| Variáveis            | `ASPNETCORE_ENVIRONMENT=Production`; segredos montados do Secret Manager |
+| Porta                | `8080` (`ContainerPort=8080`)                                            |
+| Instâncias mín./máx. | `0` / `3`                                                                |
+| Concorrência         | `80`                                                                     |
+| Probe de saúde       | `GET /health`                                                            |
+| Variáveis e segredos | `ASPNETCORE_ENVIRONMENT=Production`; segredos montados do Secret Manager |
+
+> Como `min-instances=0` permite escalar a zero, nenhum estado de sessão, cache crítico ou agendamento pode residir apenas em memória local da instância.
 
 ## Vercel
 
-- Projeto apontando para `apps/app`, comando de build `pnpm turbo run build --filter=app` (export web do Expo), output `dist`.
-- `vercel.json` com rewrite `/api/:path*` → URL do Cloud Run e fallback SPA.
+- Projeto apontando para `apps/app`, output `dist` gerado por `expo export -p web`.
+- `apps/app/vercel.json` configura rewrite `/api/:path*` → URL do Cloud Run (mantendo cookies `httpOnly` _first-party_) e fallback SPA para `index.html`.
 
 ## Caminho de escala / migração
 

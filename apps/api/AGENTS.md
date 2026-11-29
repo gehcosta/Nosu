@@ -23,7 +23,7 @@ apps/api/
 4. **Erros de negócio** via `Result`/`Error`; nunca `throw` para regra de negócio.
 5. **Tempo** via `TimeProvider`; **IDs** via `Guid.CreateVersion7()` encapsulados em IDs tipados.
 6. **Multi-tenancy**: endpoints de negócio em `MapGroup("/api/v1/households/{householdId:guid}/...")` com o filtro de associação; `HouseholdId` vem de `IHouseholdContext`, nunca do corpo da requisição.
-7. **EF Core**: um `DbContext` e um schema por módulo; `snake_case`; configurações em `IEntityTypeConfiguration<T>`; migrations por módulo.
+7. **EF Core e PostgreSQL**: um `DbContext` e um schema por módulo; tabelas no plural e colunas em `snake_case` (ver Seção 5 do `AGENTS.md` raiz: PK `id`, tenant `household_id`, instantes `_at` em `timestamptz` UTC, datas `_date`, booleanos `is_`/`has_`, dinheiro `<ctx>_amount numeric(18,2)` + `currency char(3)`, enums como string, `xmin` para concorrência); índices compostos iniciando por `household_id`; constraints únicas parciais `WHERE deleted_at IS NULL` quando houver soft delete; proibido `Database.Migrate()` no startup.
 8. **Endpoints** retornam `TypedResults`; erros como ProblemDetails; todo endpoint tem `WithName`, `WithSummary` e tipos de resposta para um OpenAPI completo (ele gera o client do front).
 9. **Testes** acompanham toda mudança: unitários para Domain/Application, integração para endpoints, incluindo teste de acesso entre residências.
 10. **Sem Docker**: imagem gerada por `dotnet publish -t:PublishContainer`; integração usa branch do Neon.

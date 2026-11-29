@@ -39,13 +39,13 @@ public sealed class SharedKernelUnitTests
         aggregate.RecordSampleEvent(occurredAt);
 
         aggregate.DomainEvents.Count.ShouldBe(1);
-        aggregate.DomainEvents[0].OccurredOnUtc.ShouldBe(occurredAt);
+        aggregate.DomainEvents[0].OccurredAt.ShouldBe(occurredAt);
 
         aggregate.ClearDomainEvents();
         aggregate.DomainEvents.ShouldBeEmpty();
     }
 
-    private sealed record SampleDomainEvent(DateTimeOffset OccurredOnUtc) : DomainEvent(OccurredOnUtc);
+    private sealed record SampleDomainEvent(DateTimeOffset OccurredAt) : DomainEvent(OccurredAt);
 
     private sealed class SampleAggregate(Guid id) : AggregateRoot<Guid>(id)
     {

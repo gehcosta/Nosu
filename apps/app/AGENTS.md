@@ -29,6 +29,7 @@ apps/app/
 8. **Acessibilidade**: `accessibilityRole`/`accessibilityLabel`, alvos ≥ 44 px, contraste AA.
 9. **Updates otimistas** para curtir/concluir; rollback e feedback em erro.
 10. **Tokens**: access token em memória; nunca em `localStorage`. Nativo: `expo-secure-store`.
+11. **Segurança e produção**: variáveis `EXPO_PUBLIC_*` são públicas no bundle (jamais inclua segredos); nunca logue tokens ou dados sensíveis no console; mapeie erros `ProblemDetails` para mensagens amigáveis via i18n.
 
 ## Comandos
 

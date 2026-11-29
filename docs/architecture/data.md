@@ -2,47 +2,54 @@
 
 ## Organização
 
-- **Um banco** (`nosu`) no Neon, **um schema por módulo**: `identity`, `households`, `chores`, `activity`, `notifications`, `finance`…
-- Cada módulo possui seu `DbContext` e suas migrations; **nenhum módulo consulta tabelas de outro schema**.
-- Relações entre módulos são por **ID** (sem foreign key entre schemas), preservando a independência dos módulos.
+- **Um banco** (`nosu`) no Neon, **um schema por módulo**: `identity`, `households`, `chores`, `activity`, `notifications`, `finance`, `calendar`, `shopping`, `issues`, `reminders`, `goals`.
+- Cada módulo possui seu `DbContext` e suas migrations (`<schema>.__ef_migrations_history`); **nenhum módulo consulta tabelas de outro schema** nem usa `public`.
+- Relações entre módulos são por **ID** (`uuid` indexado, sem `FOREIGN KEY` entre schemas), preservando a independência e permitindo futura extração de módulos.
 
 ## Branches do Neon
 
-| Branch Neon      | Uso                                                 | Criação                                   |
-| ---------------- | --------------------------------------------------- | ----------------------------------------- |
-| `main`           | Produção                                            | Manual                                    |
-| `dev`            | Desenvolvimento local e testes de integração locais | Manual, a partir de `main`                |
-| `preview/pr-<n>` | Testes de integração e preview de cada PR           | Automática no CI; excluída ao fechar o PR |
+| Branch Neon      | Uso                                               | Criação                                   |
+| ---------------- | ------------------------------------------------- | ----------------------------------------- |
+| `main`           | Produção                                          | Manual                                    |
+| `dev`            | Desenvolvimento local e testes de integração      | Manual, a partir de `main`                |
+| `preview/pr-<n>` | Testes de integração e preview isolado de cada PR | Automática no CI; excluída ao fechar o PR |
 
 > Sem Docker: o desenvolvimento local conecta no branch `dev` do Neon (ou em um branch pessoal `dev-<nome>`).
 
-## Convenções de modelagem
+## Convenções de modelagem e nomeação de colunas
 
-| Item           | Convenção                                                                   |
-| -------------- | --------------------------------------------------------------------------- |
-| Nomes          | `snake_case` para tabelas e colunas (via `EFCore.NamingConventions`)        |
-| Chave primária | `id uuid` — **UUID v7** gerado na aplicação (`Guid.CreateVersion7()`)       |
-| Tenant         | `household_id uuid not null` em toda tabela de negócio + índice             |
-| Auditoria      | `created_at`, `created_by`, `updated_at`, `updated_by` (`timestamptz`, UTC) |
-| Soft delete    | `deleted_at timestamptz null` + query filter                                |
-| Concorrência   | Token otimista via `xmin` do Postgres                                       |
-| Dinheiro       | `numeric(18,2)` + `currency char(3)`                                        |
-| Enums          | Persistidos como `text` (legível, resiliente a reordenação)                 |
-| Datas sem hora | `date` (ex.: vencimento)                                                    |
+| Item                    | Convenção obrigatória                                                                         | Exemplo                                                                 |
+| ----------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Tabelas**             | `snake_case` no **plural** (via `EFCore.NamingConventions`)                                   | `users`, `households`, `chore_occurrences`                              |
+| **Colunas**             | `snake_case`, sem prefixar o nome da tabela                                                   | `title`, `description` (nunca `chore_title`)                            |
+| **Chave primária**      | `id uuid not null` — **UUID v7** gerado na aplicação (`Guid.CreateVersion7()`)                | `id`                                                                    |
+| **Tenant**              | `household_id uuid not null` em toda tabela de negócio                                        | `household_id`                                                          |
+| **Chaves estrangeiras** | `<entidade_singular>_id uuid`                                                                 | `chore_id`, `assignee_member_id`, `created_by`                          |
+| **Instantes (UTC)**     | Sufixo `_at`, tipo `timestamptz` (`DateTimeOffset` em UTC)                                    | `created_at`, `updated_at`, `deleted_at`, `completed_at`, `occurred_at` |
+| **Datas sem hora**      | Sufixo `_date`, tipo `date` (`DateOnly`)                                                      | `due_date`, `reference_date`                                            |
+| **Booleanos**           | Prefixo `is_`, `has_`, `can_` ou `allow_`, `boolean not null`                                 | `is_active`, `is_revoked`, `allow_member_invites`                       |
+| **Dinheiro**            | `<contexto>_amount numeric(18,2) not null` + `currency char(3) not null` (ISO 4217)           | `total_amount`, `currency` (`'BRL'`)                                    |
+| **Enums**               | Persistidos como `varchar(50)` / `text` (legível, resiliente a reordenação; nunca `int`)      | `status`, `role`                                                        |
+| **Auditoria**           | `created_at`, `created_by`, `updated_at`, `updated_by` (`IAuditableEntity`)                   | Preenchidos automaticamente no `SaveChangesAsync`                       |
+| **Soft delete**         | `deleted_at timestamptz null` (`ISoftDeletable`) + _global query filter_ `deleted_at IS NULL` | `deleted_at`                                                            |
+| **Concorrência**        | Token otimista via coluna de sistema `xmin` do PostgreSQL (`UseXminAsConcurrencyToken()`)     | `xmin`                                                                  |
 
-## Migrations
+## Índices e constraints
 
-- Criadas por módulo: `dotnet ef migrations add <Nome> --project src/Modules/Chores/Nosu.Modules.Chores.Infrastructure --startup-project src/Nosu.Api --context ChoresDbContext`.
-- Aplicadas **pelo pipeline** (bundle `efbundle` ou script idempotente), nunca no startup da API em produção.
-- Toda migration é revisada no PR e testada no branch Neon do PR.
+- **Nomenclatura**: `pk_<tabela>`, `fk_<tabela>_<tabela_ref>_<coluna>`, `uq_<tabela>_<colunas>`, `ix_<tabela>_<colunas>`, `ck_<tabela>_<regra>`.
+- **Índices multi-tenant**: em tabelas escopadas por residência, índices compostos devem posicionar `household_id` à esquerda (ex.: `ix_chore_occurrences_household_id_due_date`).
+- **Unicidade com soft delete**: toda constraint única de negócio em tabela com `deleted_at` deve ser índice parcial `WHERE deleted_at IS NULL`.
 
-## Conexões
+## Migrations e controle de produção
 
-- Usar a connection string **pooled** do Neon (PgBouncer) na API; a **direta** para migrations.
-- `Maximum Pool Size` moderado (Cloud Run pode criar várias instâncias).
-- Região do Neon próxima do Cloud Run: **AWS São Paulo (sa-east-1)** ↔ Cloud Run **southamerica-east1**.
+- Criadas por módulo: `dotnet ef migrations add <Name> --project src/Modules/<Module>/Nosu.Modules.<Module>.Infrastructure --startup-project src/Nosu.Api --context <Module>DbContext`.
+- **Imutabilidade pós-merge**: nunca edite ou exclua uma migration já integrada na `main`; gere uma nova migration.
+- **Execução controlada**: aplicadas **exclusivamente pelo pipeline CI/CD** (`efbundle` idempotente usando a connection string **direta**), nunca via `Database.Migrate()` no startup da API.
+- **Zero-downtime (Expand → Migrate → Contract)**: alterações destrutivas (remover/renomear coluna, tornar coluna `NOT NULL`) são divididas em múltiplas entregas para manter compatibilidade com instâncias em execução no Cloud Run durante o deploy.
 
-## Backup e retenção
+## Conexões e backup
 
-- Point-in-time restore do Neon (janela conforme plano).
-- Antes de migrations destrutivas: criar branch de backup no Neon.
+- **API em execução (Cloud Run)**: connection string **pooled** do Neon (`-pooler`, PgBouncer), com `Maximum Pool Size` controlado por instância.
+- **Migrations (CI/CD)**: connection string **direta** do Neon (sem pooler).
+- **Região**: Neon em **AWS São Paulo (`sa-east-1`)** próximo ao Cloud Run em **`southamerica-east1`**.
+- **Backup**: Point-in-time restore nativo do Neon + criação obrigatória de branch de snapshot antes de migrations sensíveis em produção.

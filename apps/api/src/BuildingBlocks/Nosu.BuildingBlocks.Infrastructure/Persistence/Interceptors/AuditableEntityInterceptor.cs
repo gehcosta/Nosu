@@ -32,12 +32,12 @@ public sealed class AuditableEntityInterceptor(
         {
             if (entry.State == EntityState.Added)
             {
-                entry.Entity.CreatedAtUtc = utcNow;
+                entry.Entity.CreatedAt = utcNow;
                 entry.Entity.CreatedBy = userId;
             }
             else if (entry.State == EntityState.Modified)
             {
-                entry.Entity.UpdatedAtUtc = utcNow;
+                entry.Entity.UpdatedAt = utcNow;
                 entry.Entity.UpdatedBy = userId;
             }
         }
@@ -47,7 +47,7 @@ public sealed class AuditableEntityInterceptor(
             if (entry.State == EntityState.Deleted)
             {
                 entry.State = EntityState.Modified;
-                entry.Entity.DeletedAtUtc = utcNow;
+                entry.Entity.DeletedAt = utcNow;
             }
         }
     }

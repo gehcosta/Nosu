@@ -2,7 +2,7 @@ namespace Nosu.SharedKernel;
 
 public interface ISoftDeletable
 {
-    DateTimeOffset? DeletedAtUtc { get; set; }
+    DateTimeOffset? DeletedAt { get; set; }
 
-    bool IsDeleted => DeletedAtUtc.HasValue;
+    bool IsDeleted => DeletedAt.HasValue;
 }

@@ -2,11 +2,11 @@ namespace Nosu.SharedKernel;
 
 public interface IAuditableEntity
 {
-    DateTimeOffset CreatedAtUtc { get; set; }
+    DateTimeOffset CreatedAt { get; set; }
 
     Guid? CreatedBy { get; set; }
 
-    DateTimeOffset? UpdatedAtUtc { get; set; }
+    DateTimeOffset? UpdatedAt { get; set; }
 
     Guid? UpdatedBy { get; set; }
 }

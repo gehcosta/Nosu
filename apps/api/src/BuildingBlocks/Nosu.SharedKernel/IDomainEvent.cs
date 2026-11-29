@@ -4,5 +4,5 @@ public interface IDomainEvent
 {
     Guid Id { get; }
 
-    DateTimeOffset OccurredOnUtc { get; }
+    DateTimeOffset OccurredAt { get; }
 }

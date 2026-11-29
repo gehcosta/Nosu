@@ -1,9 +1,9 @@
 namespace Nosu.SharedKernel;
 
-public abstract record DomainEvent(Guid Id, DateTimeOffset OccurredOnUtc) : IDomainEvent
+public abstract record DomainEvent(Guid Id, DateTimeOffset OccurredAt) : IDomainEvent
 {
-    protected DomainEvent(DateTimeOffset occurredOnUtc)
-        : this(Guid.CreateVersion7(), occurredOnUtc)
+    protected DomainEvent(DateTimeOffset occurredAt)
+        : this(Guid.CreateVersion7(), occurredAt)
     {
     }
 }
