@@ -1,15 +1,37 @@
 using System.Diagnostics;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Nosu.Api.Extensions;
 using Nosu.Api.Middleware;
 using Nosu.BuildingBlocks.Application;
 using Nosu.BuildingBlocks.Infrastructure;
 using Nosu.BuildingBlocks.Presentation.Endpoints;
+using Nosu.Modules.Identity.Application;
+using Nosu.Modules.Identity.Infrastructure;
+using Nosu.Modules.Identity.Presentation;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddNosuObservability();
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = builder.Configuration.GetValue<int?>("ForwardedHeaders:ForwardLimit") ?? 2;
+
+    if (!builder.Environment.IsDevelopment())
+    {
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    }
+});
 
 builder.Services.AddProblemDetails(options =>
 {
@@ -25,17 +47,28 @@ builder.Services.AddHealthChecks();
 builder.Services.AddMediator(options =>
 {
     options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.Assemblies =
+    [
+        typeof(Program),
+        typeof(IdentityApplicationAssembly),
+    ];
 });
 
 builder.Services
-    .AddApplicationBuildingBlocks(typeof(Program).Assembly)
+    .AddApplicationBuildingBlocks(
+        typeof(Program).Assembly,
+        typeof(IdentityApplicationAssembly).Assembly)
     .AddInfrastructureBuildingBlocks(builder.Configuration)
-    .AddEndpoints(typeof(Program).Assembly)
+    .AddIdentityModule(builder.Configuration)
+    .AddEndpoints(
+        typeof(Program).Assembly,
+        typeof(IdentityPresentationAssembly).Assembly)
     .AddNosuOpenApi()
-    .AddNosuSecurity(builder.Configuration);
+    .AddNosuSecurity();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -49,6 +82,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseMiddleware<UserLogContextMiddleware>();
 app.UseAuthorization();
 
 app.MapNosuOpenApi();

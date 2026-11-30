@@ -1,8 +1,10 @@
-using System.Text;
+using System.Diagnostics;
+using System.Globalization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Mvc;
+using Nosu.BuildingBlocks.Presentation.Authorization;
 
 namespace Nosu.Api.Extensions;
 
@@ -11,44 +13,50 @@ internal static class SecurityExtensions
     internal const string AuthRateLimitPolicy = "auth";
     internal const string WriteRateLimitPolicy = "write";
 
-    public static IServiceCollection AddNosuSecurity(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    public static IServiceCollection AddNosuSecurity(this IServiceCollection services)
     {
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
-            {
-                options.MapInboundClaims = false;
-
-                var signingKey = configuration["Jwt:SigningKey"];
-                var issuer = configuration["Jwt:Issuer"] ?? "nosu-api";
-                var audience = configuration["Jwt:Audience"] ?? "nosu-app";
-
-                if (!string.IsNullOrWhiteSpace(signingKey) && signingKey.Length >= 32)
-                {
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = true,
-                        ValidIssuer = issuer,
-                        ValidateAudience = true,
-                        ValidAudience = audience,
-                        ValidateLifetime = true,
-                        ValidateIssuerSigningKey = true,
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
-                        ClockSkew = TimeSpan.FromSeconds(30),
-                    };
-                }
-            });
+            .AddJwtBearer();
 
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .Build());
 
+        services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.OnRejected = async (context, cancellationToken) =>
+            {
+                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                {
+                    context.HttpContext.Response.Headers.RetryAfter =
+                        ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+                }
+
+                context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                var problemDetailsService = context.HttpContext.RequestServices.GetService<IProblemDetailsService>();
+                var problem = new ProblemDetails
+                {
+                    Status = StatusCodes.Status429TooManyRequests,
+                    Type = "https://tools.ietf.org/html/rfc6585#section-4",
+                    Title = "RateLimit.Exceeded",
+                    Detail = "Too many requests. Please try again later.",
+                };
+                problem.Extensions["traceId"] = Activity.Current?.Id ?? context.HttpContext.TraceIdentifier;
+
+                if (problemDetailsService is not null)
+                {
+                    await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+                    {
+                        HttpContext = context.HttpContext,
+                        ProblemDetails = problem,
+                    });
+                }
+            };
 
             options.AddPolicy(AuthRateLimitPolicy, httpContext =>
                 RateLimitPartition.GetFixedWindowLimiter(
