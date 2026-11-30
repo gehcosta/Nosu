@@ -8,7 +8,16 @@
 - Cada residência tem seus próprios dados, tarefas e configurações.
 - Dados de uma residência **não podem** ser acessados por membros de outra.
 
-## Papéis iniciais
+## Papéis de plataforma (`RoleScope.Platform` — módulo `Identity`)
+
+Antes do contexto de residência, cada conta possui papéis globais de plataforma gerenciados no schema `identity` e avaliados no servidor a cada requisição (fora do JWT — ADR-0010):
+
+| Papel                       | Código                | Resumo                                                                                                                                                    |
+| --------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Usuário                     | `User`                | Papel atribuído automaticamente no cadastro público; libera acesso aos módulos padrão do app.                                                             |
+| Administrador da plataforma | `SystemAdministrator` | Todas as permissões de `User` + gestão/auditoria global (`identity.*`); concedido apenas via SQL (`apps/api/scripts/sql/grant-system-administrator.sql`). |
+
+## Papéis iniciais de residência (`RoleScope.Household`)
 
 | Papel         | Código          | Resumo                                                                       |
 | ------------- | --------------- | ---------------------------------------------------------------------------- |

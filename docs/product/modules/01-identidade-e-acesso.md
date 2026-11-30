@@ -1,10 +1,10 @@
 # 01 — Identidade e acesso (`AUTH`)
 
-| Item            | Valor        |
-| --------------- | ------------ |
-| Fase            | 1 (MVP)      |
-| Módulo back-end | `Identity`   |
-| Status          | Em andamento |
+| Item            | Valor                            |
+| --------------- | -------------------------------- |
+| Fase            | 1 (MVP)                          |
+| Módulo back-end | `Identity`                       |
+| Status          | Fase 1.1 Implementada (back-end) |
 
 ## Objetivo
 

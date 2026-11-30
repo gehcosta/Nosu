@@ -2,7 +2,7 @@
 
 Regras para trabalhar no back-end. Complementa o `AGENTS.md` da raiz. Referência completa: `docs/architecture/backend.md`.
 
-> **Status:** esqueleto base implementado (`Nosu.Api`, `BuildingBlocks`, `ArchitectureTests`, `IntegrationTests`). Ao adicionar módulos, use a skill `new-module` e siga a estrutura abaixo.
+> **Status:** fundação e primeiro módulo de negócio (`Identity`) implementados (`Nosu.Api`, `BuildingBlocks`, `Nosu.Modules.Identity.*`, migration `InitialIdentitySchema`, `ArchitectureTests`, `Identity.UnitTests` e testes de integração no Neon). Ao adicionar novos módulos, siga o modelo do `Identity` e a skill `new-module`.
 
 ## Estrutura
 
@@ -35,5 +35,5 @@ dotnet build Nosu.slnx
 dotnet test --solution Nosu.slnx
 dotnet format Nosu.slnx
 dotnet run --project src/Nosu.Api
-dotnet ef migrations add <Name> --project src/Modules/<M>/Nosu.Modules.<M>.Infrastructure --startup-project src/Nosu.Api --context <M>DbContext
+dotnet tool run dotnet-ef migrations add <Name> --project src/Modules/<M>/Nosu.Modules.<M>.Infrastructure --startup-project src/Nosu.Api --context <M>DbContext
 ```
