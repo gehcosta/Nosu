@@ -2,21 +2,21 @@
 
 ## Stack
 
-| Preocupação     | Escolha                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| Runtime         | .NET 10 (LTS), C# 14, `Nullable` e `TreatWarningsAsErrors` habilitados                                  |
-| Web             | ASP.NET Core **Minimal APIs**, endpoints agrupados por módulo (`MapGroup`)                              |
-| Solução         | `Nosu.slnx`, `Directory.Build.props`, **Central Package Management** (`Directory.Packages.props`)       |
-| Casos de uso    | CQRS leve com **Mediator** (source generator, MIT) + pipeline behaviors (validação, logging, transação) |
-| Validação       | FluentValidation                                                                                        |
-| Erros           | Result pattern (`Result`/`Result<T>` + `Error`) → **ProblemDetails** (RFC 9457)                         |
-| Persistência    | EF Core 10 + Npgsql; um `DbContext` e um **schema** Postgres por módulo                                 |
-| Autenticação    | ASP.NET Core Identity (hash de senha, lockout) + **JWT Bearer** + refresh token rotativo (ADR-0006)     |
-| OpenAPI         | `Microsoft.AspNetCore.OpenApi` + Scalar (UI em desenvolvimento)                                         |
-| Observabilidade | Serilog (JSON) + OpenTelemetry (traces/metrics) → Cloud Logging/Trace                                   |
-| Resiliência     | `Microsoft.Extensions.Http.Resilience` para chamadas externas                                           |
-| Rate limiting   | `Microsoft.AspNetCore.RateLimiting` (auth e escrita)                                                    |
-| Testes          | xUnit v3, Shouldly, NSubstitute, NetArchTest, integração em branch do Neon (sem Docker)                 |
+| Preocupação     | Escolha                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime         | .NET 10 (LTS), C# 14, `Nullable` e `TreatWarningsAsErrors` habilitados                                                                               |
+| Web             | ASP.NET Core **Minimal APIs**, endpoints agrupados por módulo (`MapGroup`)                                                                           |
+| Solução         | `Nosu.slnx`, `Directory.Build.props`, **Central Package Management** (`Directory.Packages.props`)                                                    |
+| Casos de uso    | CQRS leve com **Mediator** (source generator, MIT) + pipeline behaviors (validação, logging, transação)                                              |
+| Validação       | FluentValidation                                                                                                                                     |
+| Erros           | Result pattern (`Result`/`Result<T>` + `Error`) → **ProblemDetails** (RFC 9457)                                                                      |
+| Persistência    | EF Core 10 + Npgsql; um `DbContext` e um **schema** Postgres por módulo                                                                              |
+| Autenticação    | ASP.NET Core Identity (`AddIdentityCore` + Argon2id) + **JWT Bearer** (sessão validada por requisição) + refresh token rotativo (ADR-0006, ADR-0010) |
+| OpenAPI         | `Microsoft.AspNetCore.OpenApi` + Scalar (UI em desenvolvimento)                                                                                      |
+| Observabilidade | Serilog (JSON) + OpenTelemetry (traces/metrics) → Cloud Logging/Trace                                                                                |
+| Resiliência     | `Microsoft.Extensions.Http.Resilience` para chamadas externas                                                                                        |
+| Rate limiting   | `Microsoft.AspNetCore.RateLimiting` (auth e escrita)                                                                                                 |
+| Testes          | xUnit v3, Shouldly, NSubstitute, NetArchTest, integração em branch do Neon (sem Docker)                                                              |
 
 ## Estrutura da solução
 
