@@ -1,0 +1,31 @@
+schema: spec-driven
+
+context: |
+  Read AGENTS.md at the repo root first; it is the source of truth for rules.
+  Product docs live in docs/product (pt-BR); ADRs in docs/architecture/adr.
+  Write OpenSpec artifacts in pt-BR; code, identifiers, routes, branches and
+  commit messages in English (Conventional Commits, branch feat/<kebab-slug>).
+  Reference module requirement codes (XXX-nn, RN-XXX-nn) in proposals.
+  Every business route is scoped by householdId (multi-tenant); non-member = 404.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
