@@ -8,5 +8,7 @@ public interface ICurrentUser
 
     UserId? UserId { get; }
 
+    Guid? SessionId { get; }
+
     string? Email { get; }
 }

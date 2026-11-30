@@ -8,8 +8,16 @@
     <Project Path="src/BuildingBlocks/Nosu.BuildingBlocks.Infrastructure/Nosu.BuildingBlocks.Infrastructure.csproj" />
     <Project Path="src/BuildingBlocks/Nosu.BuildingBlocks.Presentation/Nosu.BuildingBlocks.Presentation.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Nosu.Modules.Identity.Contracts/Nosu.Modules.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/Nosu.Modules.Identity.Domain/Nosu.Modules.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/Nosu.Modules.Identity.Application/Nosu.Modules.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/Nosu.Modules.Identity.Infrastructure/Nosu.Modules.Identity.Infrastructure.csproj" />
+    <Project Path="src/Modules/Identity/Nosu.Modules.Identity.Presentation/Nosu.Modules.Identity.Presentation.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Nosu.ArchitectureTests/Nosu.ArchitectureTests.csproj" />
     <Project Path="tests/Nosu.IntegrationTests/Nosu.IntegrationTests.csproj" />
+    <Project Path="tests/Nosu.Modules.Identity.UnitTests/Nosu.Modules.Identity.UnitTests.csproj" />
   </Folder>
 </Solution>

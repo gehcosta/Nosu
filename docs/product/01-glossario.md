@@ -8,6 +8,12 @@ Linguagem ubíqua do Nōsu. **Documentação e UI usam o termo em pt-BR; código
 | --------------------------- | ----------------------- | ---------------------------------------------------------------------------- |
 | Usuário                     | `User`                  | Pessoa com conta no Nōsu (credenciais e perfil).                             |
 | Perfil                      | `UserProfile`           | Dados públicos do usuário dentro do app: nome de exibição, foto.             |
+| Sessão                      | `UserSession`           | Sessão autenticada de um navegador/dispositivo; família de refresh tokens.   |
+| Token de renovação          | `RefreshToken`          | Token opaco rotativo armazenado apenas como hash para renovar uma sessão.    |
+| Papel de plataforma         | `Role` / `RoleScope`    | Papel catalogado no módulo `Identity` com escopo `Platform` ou `Household`.  |
+| Permissão                   | `Permission`            | Capacidade granular verificada no servidor (`<modulo>.<recurso>.<acao>`).    |
+| Item de menu                | `MenuItem`              | Entrada de navegação hierárquica filtrada por permissão e chave i18n.        |
+| Evento de segurança         | `SecurityEvent`         | Registro imutável de auditoria de autenticação e controle de acesso.         |
 | Residência                  | `Household`             | Casa compartilhada. Unidade de isolamento de dados (tenant).                 |
 | Morador / Membro            | `Member` / `Membership` | Vínculo de um usuário com uma residência, com um papel.                      |
 | Papel                       | `HouseholdRole`         | Nível de acesso na residência: `Administrator` ou `Member`.                  |

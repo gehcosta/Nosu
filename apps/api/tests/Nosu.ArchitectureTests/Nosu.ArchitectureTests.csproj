@@ -9,6 +9,11 @@
     <ProjectReference Include="..\..\src\BuildingBlocks\Nosu.BuildingBlocks.Application\Nosu.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Nosu.BuildingBlocks.Infrastructure\Nosu.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Nosu.BuildingBlocks.Presentation\Nosu.BuildingBlocks.Presentation.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Nosu.Modules.Identity.Contracts\Nosu.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Nosu.Modules.Identity.Domain\Nosu.Modules.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Nosu.Modules.Identity.Application\Nosu.Modules.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Nosu.Modules.Identity.Infrastructure\Nosu.Modules.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Nosu.Modules.Identity.Presentation\Nosu.Modules.Identity.Presentation.csproj" />
     <ProjectReference Include="..\..\src\Nosu.Api\Nosu.Api.csproj" />
   </ItemGroup>
 

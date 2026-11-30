@@ -7,7 +7,7 @@ Plataforma de organização e administração doméstica compartilhada. Centrali
 
 ## Status
 
-🚧 **Fase 0 — Preparação do ambiente.** Próximo marco: MVP (Fase 1 — Estrutura e colaboração). Veja o [roadmap](docs/product/04-roadmap.md).
+🚀 **Fase 1 (MVP) em andamento.** Back-end do módulo `Identity` (autenticação JWT, Argon2id, RBAC, menus e auditoria) implementado em `feat/auth`; próximo marco: **Fase 1.2 (front-end web mobile de autenticação)**. Veja o [roadmap](docs/product/04-roadmap.md) e o [CHANGELOG](CHANGELOG.md).
 
 ## Stack
 
@@ -25,8 +25,10 @@ Detalhes e justificativas em [docs/architecture](docs/architecture/overview.md) 
 ```
 nosu/
 ├── AGENTS.md          # Regras para agentes de IA (comece por aqui)
+├── CHANGELOG.md       # Histórico de entregas e mudanças relevantes
 ├── .agents/           # Plugins MCP (Queryn, Context7) e skills executáveis por IA
 ├── docs/              # Knowledge base: produto, arquitetura, engenharia
+├── openspec/          # Especificações vivas e propostas OpenSpec por entrega
 ├── apps/
 │   ├── api/           # Back-end .NET 10
 │   └── app/           # Front-end Expo (web + nativo)

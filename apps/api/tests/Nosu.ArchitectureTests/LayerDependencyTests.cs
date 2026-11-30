@@ -3,6 +3,11 @@ using NetArchTest.Rules;
 using Nosu.BuildingBlocks.Application;
 using Nosu.BuildingBlocks.Infrastructure.Outbox;
 using Nosu.BuildingBlocks.Presentation.Endpoints;
+using Nosu.Modules.Identity.Application;
+using Nosu.Modules.Identity.Contracts;
+using Nosu.Modules.Identity.Domain;
+using Nosu.Modules.Identity.Infrastructure;
+using Nosu.Modules.Identity.Presentation;
 using Nosu.SharedKernel;
 using Shouldly;
 using Xunit;
@@ -12,9 +17,19 @@ namespace Nosu.ArchitectureTests;
 public sealed class LayerDependencyTests
 {
     private static readonly Assembly _sharedKernelAssembly = typeof(Entity<>).Assembly;
-    private static readonly Assembly _applicationBuildingBlocksAssembly = typeof(DependencyInjection).Assembly;
+    private static readonly Assembly _applicationBuildingBlocksAssembly =
+        typeof(BuildingBlocks.Application.DependencyInjection).Assembly;
     private static readonly Assembly _infrastructureBuildingBlocksAssembly = typeof(OutboxMessage).Assembly;
     private static readonly Assembly _presentationBuildingBlocksAssembly = typeof(IEndpoint).Assembly;
+
+    private static readonly Assembly[] _moduleAssemblies =
+    [
+        typeof(IPermissionCatalog).Assembly,
+        typeof(IdentityDomainAssembly).Assembly,
+        typeof(IdentityApplicationAssembly).Assembly,
+        typeof(IdentityInfrastructureAssembly).Assembly,
+        typeof(IdentityPresentationAssembly).Assembly,
+    ];
 
     [Fact]
     public void SharedKernel_ShouldNotDependOn_HigherLayersOrFrameworks()
@@ -81,11 +96,7 @@ public sealed class LayerDependencyTests
     [Fact]
     public void Modules_ShouldRespectCleanArchitectureAndModuleBoundaries()
     {
-        var moduleAssemblies = AppDomain.CurrentDomain.GetAssemblies()
-            .Where(a => a.GetName().Name?.StartsWith("Nosu.Modules.", StringComparison.Ordinal) == true)
-            .ToArray();
-
-        foreach (var assembly in moduleAssemblies)
+        foreach (var assembly in _moduleAssemblies)
         {
             var assemblyName = assembly.GetName().Name!;
             var parts = assemblyName.Split('.');
@@ -103,10 +114,14 @@ public sealed class LayerDependencyTests
                     .ShouldNot()
                     .HaveDependencyOnAny(
                         "Nosu.BuildingBlocks",
-                        "Nosu.Modules",
+                        $"Nosu.Modules.{moduleName}.Application",
+                        $"Nosu.Modules.{moduleName}.Infrastructure",
+                        $"Nosu.Modules.{moduleName}.Presentation",
+                        $"Nosu.Modules.{moduleName}.Contracts",
                         "Nosu.Api",
                         "Microsoft.EntityFrameworkCore",
-                        "Microsoft.AspNetCore")
+                        "Microsoft.AspNetCore",
+                        "Microsoft.Extensions.Identity")
                     .GetResult()
                     .IsSuccessful
                     .ShouldBeTrue($"{assemblyName} violated Domain dependency rules.");
@@ -121,7 +136,9 @@ public sealed class LayerDependencyTests
                         "Nosu.BuildingBlocks.Infrastructure",
                         "Nosu.BuildingBlocks.Presentation",
                         "Nosu.Api",
-                        "Microsoft.EntityFrameworkCore")
+                        "Microsoft.EntityFrameworkCore",
+                        "Microsoft.AspNetCore",
+                        "Microsoft.Extensions.Identity")
                     .GetResult()
                     .IsSuccessful
                     .ShouldBeTrue($"{assemblyName} violated Application dependency rules.");
@@ -138,6 +155,23 @@ public sealed class LayerDependencyTests
                     .GetResult()
                     .IsSuccessful
                     .ShouldBeTrue($"{assemblyName} violated Presentation dependency rules.");
+            }
+            else if (layer == "Contracts")
+            {
+                Types.InAssembly(assembly)
+                    .ShouldNot()
+                    .HaveDependencyOnAny(
+                        "Nosu.BuildingBlocks",
+                        "Nosu.Api",
+                        $"Nosu.Modules.{moduleName}.Domain",
+                        $"Nosu.Modules.{moduleName}.Application",
+                        $"Nosu.Modules.{moduleName}.Infrastructure",
+                        $"Nosu.Modules.{moduleName}.Presentation",
+                        "Microsoft.EntityFrameworkCore",
+                        "Microsoft.AspNetCore")
+                    .GetResult()
+                    .IsSuccessful
+                    .ShouldBeTrue($"{assemblyName} violated Contracts dependency rules.");
             }
         }
     }

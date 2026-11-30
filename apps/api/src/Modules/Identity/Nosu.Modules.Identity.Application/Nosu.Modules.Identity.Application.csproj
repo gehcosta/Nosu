@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nosu.Modules.Identity.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Nosu.BuildingBlocks.Application\Nosu.BuildingBlocks.Application.csproj" />
+    <ProjectReference Include="..\Nosu.Modules.Identity.Contracts\Nosu.Modules.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\Nosu.Modules.Identity.Domain\Nosu.Modules.Identity.Domain.csproj" />
+  </ItemGroup>
+</Project>

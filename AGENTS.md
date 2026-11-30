@@ -108,7 +108,7 @@ Todo mapeamento EF Core usa `UseSnakeCaseNamingConvention()` + configurações e
 | **Enums / Status**         | Tipo `varchar(50)` ou `text` via conversão string (proibido persistir enum como `int`)                 | `status` (`'Pending'`, `'Completed'`)                                  |
 | **Auditoria padrão**       | `created_at`, `created_by`, `updated_at`, `updated_by` (`IAuditableEntity`)                            | Preenchidos por `AuditableEntityInterceptor`                           |
 | **Soft delete**            | `deleted_at timestamptz null` (`ISoftDeletable`) + _global query filter_ `deleted_at IS NULL`          | `deleted_at`                                                           |
-| **Concorrência**           | Coluna de sistema `xmin` do PostgreSQL (`UseXminAsConcurrencyToken()`) em agregados mutáveis           | `xmin`                                                                 |
+| **Concorrência**           | Coluna de sistema `xmin` do PostgreSQL (`Property<uint>("xmin").IsRowVersion()`) em agregados mutáveis | `xmin`                                                                 |
 
 ### Índices, constraints e migrations seguras
 

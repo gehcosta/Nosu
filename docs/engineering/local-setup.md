@@ -4,15 +4,15 @@
 
 ## 1. Pré-requisitos
 
-| Ferramenta                       | Versão                     | Instalação (Windows)                     |
-| -------------------------------- | -------------------------- | ---------------------------------------- |
-| Git                              | ≥ 2.45                     | `winget install Git.Git`                 |
-| Node.js                          | 26 (ver `.nvmrc`)          | `winget install OpenJS.NodeJS`           |
-| pnpm                             | ≥ 10                       | `npm i -g pnpm`                          |
-| .NET SDK                         | 10.0.x (ver `global.json`) | `winget install Microsoft.DotNet.SDK.10` |
-| EF Core CLI                      | 10.x                       | `dotnet tool install --global dotnet-ef` |
-| GitHub CLI (opcional)            | —                          | `winget install GitHub.cli`              |
-| Google Cloud CLI (deploy manual) | —                          | `winget install Google.CloudSDK`         |
+| Ferramenta                       | Versão                     | Instalação (Windows)                                        |
+| -------------------------------- | -------------------------- | ----------------------------------------------------------- |
+| Git                              | ≥ 2.45                     | `winget install Git.Git`                                    |
+| Node.js                          | 26 (ver `.nvmrc`)          | `winget install OpenJS.NodeJS`                              |
+| pnpm                             | ≥ 10                       | `npm i -g pnpm`                                             |
+| .NET SDK                         | 10.0.x (ver `global.json`) | `winget install Microsoft.DotNet.SDK.10`                    |
+| EF Core CLI                      | 10.x                       | `dotnet tool restore` (manifesto local `dotnet-tools.json`) |
+| GitHub CLI (opcional)            | —                          | `winget install GitHub.cli`                                 |
+| Google Cloud CLI (deploy manual) | —                          | `winget install Google.CloudSDK`                            |
 
 Editor recomendado: VS Code/Antigravity com extensões C# Dev Kit, ESLint, Prettier, Tailwind CSS IntelliSense, EditorConfig.
 
@@ -36,6 +36,11 @@ pnpm install          # dependências JS + instala os git hooks (Lefthook)
    cd apps/api/src/Nosu.Api
    dotnet user-secrets set "ConnectionStrings:Nosu" "postgresql://<user>:{senha}@<endpoint>-pooler.<regiao>.aws.neon.tech/<db>?sslmode=require&channel_binding=require"
    ```
+4. Defina uma chave de assinatura JWT local (≥ 32 bytes) via `user-secrets` (a API valida na inicialização e não sobe sem chave):
+   ```powershell
+   cd apps/api/src/Nosu.Api
+   dotnet user-secrets set "Jwt:SigningKey" "<chave-aleatoria-com-ao-menos-32-caracteres>"
+   ```
 
 ## 4. Executar
 
@@ -56,16 +61,6 @@ dotnet test --solution tools/Nosu.Tools.slnx        # Valida o servidor MCP (fer
 | App (`apps/app/.env.local`)           | `EXPO_PUBLIC_API_URL`     | URL da API (local: `http://localhost:5000`)                 |
 
 Modelos ficam em arquivos `.env.example` (versionados); valores reais nunca são commitados.
-
-## 6. Assistentes de IA e servidores MCP
-
-O repositório versiona plugins e skills em `.agents/` descobertos automaticamente pelo Antigravity:
-
-| Recurso                                 | Função                                                                                                                    |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `.agents/plugins/nosu-mcp`              | Sobe o servidor `.NET 10` `nosu-tools` (`Queryn`) para inspeção segura e validações E2E no PostgreSQL (Neon).             |
-| `.agents/plugins/nosu-context7`         | Conecta ao **Context7 MCP** (`https://mcp.context7.com/mcp`) para consulta de documentação oficial atualizada das libs.   |
-| `.agents/skills/context7-docs/SKILL.md` | Mapeia todas as tecnologias e versões do Nōsu para o Context7 e filtra exemplos externos contra as regras da arquitetura. |
 
 ## 6. Assistentes de IA e servidores MCP
 
