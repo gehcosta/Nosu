@@ -29,6 +29,7 @@ public sealed class NosuApiWebApplicationFactory : WebApplicationFactory<Program
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        builder.UseSetting("Jwt:SigningKey", "nosu-test-signing-key-at-least-32-bytes-long-001");
 
         builder.ConfigureServices(services =>
         {

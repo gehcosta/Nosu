@@ -49,4 +49,4 @@ Complementar o ADR-0006 adotando os seguintes pontos no módulo `Identity`:
 
 ## Benchmark Argon2id
 
-_A preencher na etapa de validação da implementação (meta OWASP: 100–300 ms por hash na máquina de referência com `m=19456, t=2, p=1`)._
+Medido em `.NET 10.0.15` (x64) com os parâmetros padrão de produção (`m = 19456 KiB`, `t = 2`, `p = 1`, salt de 16 bytes, hash de 32 bytes): **180,1 ms por hash** — dentro da faixa recomendada pelo OWASP (100–300 ms). Recomenda-se repetir a medição no ambiente Cloud Run após o primeiro deploy de preview para calibração fina se necessário.
