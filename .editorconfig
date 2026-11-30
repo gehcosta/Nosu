@@ -48,6 +48,12 @@ dotnet_naming_symbols.interfaces.applicable_kinds = interface
 dotnet_naming_style.prefix_i.capitalization = pascal_case
 dotnet_naming_style.prefix_i.required_prefix = I
 
+# EF Core generated migrations
+[**/Migrations/*.cs]
+generated_code = true
+csharp_style_namespace_declarations = file_scoped:none
+dotnet_diagnostic.CA1861.severity = none
+
 [*.{json,yml,yaml}]
 indent_size = 2
 

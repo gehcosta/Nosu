@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<IHouseholdContextSetter>(sp => sp.GetRequiredService<HouseholdContext>());
 
         services.TryAddScoped<IHouseholdMembershipVerifier, DenyAllHouseholdMembershipVerifier>();
+        services.TryAddScoped<IPermissionProvider, DenyAllPermissionProvider>();
         services.AddScoped<AuditableEntityInterceptor>();
 
         if (configuration is not null &&

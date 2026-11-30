@@ -24,6 +24,17 @@ internal sealed class HttpCurrentUser(IHttpContextAccessor httpContextAccessor) 
         }
     }
 
+    public Guid? SessionId
+    {
+        get
+        {
+            var rawSessionId = Principal?.FindFirstValue("sid");
+            return Guid.TryParse(rawSessionId, out var parsed)
+                ? parsed
+                : null;
+        }
+    }
+
     public string? Email =>
         Principal?.FindFirstValue(ClaimTypes.Email)
         ?? Principal?.FindFirstValue("email");
