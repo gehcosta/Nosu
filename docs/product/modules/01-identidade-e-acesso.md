@@ -1,25 +1,25 @@
 # 01 — Identidade e acesso (`AUTH`)
 
-| Item            | Valor                            |
-| --------------- | -------------------------------- |
-| Fase            | 1 (MVP)                          |
-| Módulo back-end | `Identity`                       |
-| Status          | Fase 1.1 Implementada (back-end) |
+| Item            | Valor                                         |
+| --------------- | --------------------------------------------- |
+| Fase            | 1 (MVP)                                       |
+| Módulo back-end | `Identity`                                    |
+| Status          | Fase 1.2 Implementada (back-end + mobile web) |
 
 ## Objetivo
 
-Permitir que pessoas criem conta, autentiquem-se com segurança, tenham permissões e menus controlados por RBAC e rastreabilidade completa de acessos e auditoria, servindo de base para todos os demais módulos.
+Permitir que pessoas criem conta, autentiquem-se com segurança, recuperem sua senha, tenham permissões e menus controlados por RBAC e rastreabilidade completa de acessos e auditoria, servindo de base para todos os demais módulos.
 
 ## Escopo
 
-**Inclui (Fase 1.1 — back-end atual):** cadastro com e-mail e senha forte, login com JWT, sessões rastreáveis com corte imediato no logout, renovação por refresh token rotativo com detecção de reuso, alteração de senha logado, bloqueio temporário por tentativas falhas, RBAC (papéis, permissões e menus), consulta do usuário autenticado (`/auth/me`) e de seus menus (`/auth/me/menus`), concessão do primeiro administrador via query SQL e registro de eventos de segurança/auditoria.
-**Próximas entregas da Fase 1 / futuras:** confirmação de e-mail (`AUTH-02`), recuperação/redefinição de senha (`AUTH-06`, `AUTH-07`), edição de perfil/foto (`AUTH-08`), front-end mobile web (Fase 1.2), exclusão e exportação de dados LGPD (`AUTH-10`), login social Google/Apple (`AUTH-11`), 2FA e SSO.
+**Inclui (Fases 1.1 e 1.2 — back-end + mobile web):** cadastro com e-mail e senha forte, login com JWT, sessões rastreáveis com corte imediato no logout, renovação por refresh token rotativo com detecção de reuso, solicitação e redefinição de senha por link de uso único (`AUTH-06`, `AUTH-07`), alteração de senha logado (`AUTH-09`), bloqueio temporário por tentativas falhas, RBAC (papéis, permissões e menus), consulta do usuário autenticado (`/auth/me`) e de seus menus (`/auth/me/menus`), concessão do primeiro administrador via query SQL, registro de eventos de segurança/auditoria, telas mobile web (`360 px+`), sessão exclusivamente em memória com renovação _single-flight_ / `navigator.locks` e tela branca temporária de diagnóstico pós-login.
+**Próximas entregas da Fase 1 / futuras:** confirmação de e-mail (`AUTH-02`), edição de perfil/foto (`AUTH-08`), exclusão e exportação de dados LGPD (`AUTH-10`), login social Google/Apple (`AUTH-11`), 2FA e SSO.
 
 > **Nota sobre multi-tenancy:** as rotas de identidade (`/api/v1/auth/...`) são **globais de plataforma**, pois o usuário se cadastra e autentica antes de escolher ou ingressar em uma residência. Todos os demais módulos de negócio continuam obrigatoriamente escopados em `/api/v1/households/{householdId}/...` (ADR-0007).
 
 ## Entidades principais
 
-`User`, `UserSession`, `RefreshToken`, `Role`, `Permission`, `MenuItem`, `SecurityEvent` (e, nas próximas fases, `UserProfile`, `EmailConfirmationToken`, `PasswordResetToken`, `UserExternalLogin`).
+`User`, `UserSession`, `RefreshToken`, `PasswordResetToken`, `Role`, `Permission`, `MenuItem`, `SecurityEvent` (e, nas próximas fases, `UserProfile`, `EmailConfirmationToken`, `UserExternalLogin`).
 
 ## Requisitos funcionais
 
@@ -55,21 +55,22 @@ Permitir que pessoas criem conta, autentiquem-se com segurança, tenham permiss�
 ## Questões em aberto
 
 - Exigir confirmação de e-mail antes de criar/entrar em uma residência? (a decidir ao implementar `AUTH-02`)
-- Provedor de e-mail transacional: Resend (proposta) ou SendGrid? (a decidir ao implementar `AUTH-02`/`AUTH-06`)
 
-## Detalhamento (Fase 1.1 — Back-end em `feat/auth`)
+## Detalhamento (Fases 1.1 e 1.2 — Back-end e Mobile Web)
 
 ### Endpoints
 
-| Método e Rota                       | Acesso / Rate Limit            | Respostas principais                                                      |
-| ----------------------------------- | ------------------------------ | ------------------------------------------------------------------------- |
-| `POST /api/v1/auth/register`        | Público · política `auth`      | `201 Created` (sem tokens), `400` (validação/senha), `409`, `429`         |
-| `POST /api/v1/auth/login`           | Público · política `auth`      | `200 OK` (`accessToken` + cookie `nosu_rt`), `401` genérico, `429`        |
-| `POST /api/v1/auth/refresh`         | Público · política `auth`      | `200 OK` (novo JWT + rotação cookie `nosu_rt`), `401`, `429`              |
-| `POST /api/v1/auth/logout`          | Público · política `write`     | `204 No Content` (idempotente; revoga cookie e/ou `sid` do Bearer)        |
-| `GET /api/v1/auth/me`               | Autenticado                    | `200 OK` (dados do usuário, papéis e permissões efetivas), `401`          |
-| `GET /api/v1/auth/me/menus`         | Autenticado                    | `200 OK` (árvore de menus ativos permitidos com `labelKey`), `401`        |
-| `POST /api/v1/auth/change-password` | Autenticado · política `write` | `204 No Content`, `400` (`InvalidCurrentPassword`/`SameAsCurrent`), `401` |
+| Método e Rota                       | Acesso / Rate Limit                        | Respostas principais                                                                                        |
+| ----------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `POST /api/v1/auth/register`        | Público · política `auth`                  | `201 Created` (sem tokens), `400` (validação/senha), `409`, `429`                                           |
+| `POST /api/v1/auth/login`           | Público · política `auth`                  | `200 OK` (`accessToken` + cookie `nosu_rt`), `401` genérico, `429`                                          |
+| `POST /api/v1/auth/refresh`         | Público · `auth` + CSRF (`X-Nosu-Client`)  | `200 OK` (novo JWT + rotação cookie `nosu_rt`), `401`, `403`, `429`                                         |
+| `POST /api/v1/auth/logout`          | Público · `write` + CSRF (`X-Nosu-Client`) | `204 No Content` (idempotente; revoga cookie e/ou `sid` do Bearer), `403`                                   |
+| `POST /api/v1/auth/forgot-password` | Público · política `auth`                  | `202 Accepted` uniforme (`RN-AUTH-06`), `400` (e-mail inválido), `429`                                      |
+| `POST /api/v1/auth/reset-password`  | Público · política `auth`                  | `204 No Content` (revoga todas as sessões — `RN-AUTH-07`), `400` (`InvalidPasswordResetToken`/senha), `429` |
+| `GET /api/v1/auth/me`               | Autenticado                                | `200 OK` (dados do usuário, papéis e permissões efetivas), `401`                                            |
+| `GET /api/v1/auth/me/menus`         | Autenticado                                | `200 OK` (árvore de menus ativos permitidos com `labelKey`), `401`                                          |
+| `POST /api/v1/auth/change-password` | Autenticado · política `write`             | `204 No Content`, `400` (`InvalidCurrentPassword`/`SameAsCurrent`), `401`                                   |
 
 ### Códigos de erro estáveis
 
@@ -77,7 +78,15 @@ Permitir que pessoas criem conta, autentiquem-se com segurança, tenham permiss�
 - `Identity.User.InvalidEmail`, `Identity.User.InvalidDisplayName`, `Identity.User.InvalidCurrentPassword` (`400`)
 - `Identity.Password.TooShort`, `Identity.Password.TooLong`, `Identity.Password.MissingUppercase`, `Identity.Password.MissingLowercase`, `Identity.Password.MissingDigit`, `Identity.Password.MissingSpecialCharacter`, `Identity.Password.InvalidCharacters`, `Identity.Password.TooCommon`, `Identity.Password.SameAsCurrent` (`400`)
 - `Identity.Auth.InvalidCredentials`, `Identity.Auth.InvalidRefreshToken` (`401`)
+- `Identity.Auth.InvalidPasswordResetToken` (`400`)
+- `Identity.Auth.CsrfValidationFailed` (`403`)
 - `Identity.Role.InvalidScope` (`400`)
+
+### Fluxo Mobile Web e Tela Branca Temporária de Diagnóstico
+
+- Telas públicas em `/(auth)`: cadastro (`sign-up`), login (`sign-in`), esqueci minha senha (`forgot-password`) e redefinir senha (`reset-password`, removendo `?token=` da URL após leitura em memória).
+- No boot do app web, o cliente executa renovação silenciosa (`POST /api/v1/auth/refresh` com _single-flight_ e `navigator.locks`) e hidrata `GET /api/v1/auth/me` + `GET /api/v1/auth/me/menus` antes de liberar rotas protegidas.
+- Enquanto o módulo `Households` não existir, usuários autenticados seguem diretamente para `(app)/index.tsx`, exibindo a tela branca temporária de diagnóstico da sessão (identidade, papéis/privilégios com destaque para `SystemAdministrator`, menus autorizados, expiração regressiva do access token, auditoria de ausência de tokens em armazenamento do navegador, log sanitizado de eventos e ações de refresh, revalidação, troca de senha e logout imediato).
 
 ### Bootstrap do primeiro administrador
 
