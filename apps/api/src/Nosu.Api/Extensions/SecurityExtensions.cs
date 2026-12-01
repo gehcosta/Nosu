@@ -12,9 +12,46 @@ internal static class SecurityExtensions
 {
     internal const string AuthRateLimitPolicy = "auth";
     internal const string WriteRateLimitPolicy = "write";
+    internal const string WebCorsPolicy = "NosuWeb";
 
-    public static IServiceCollection AddNosuSecurity(this IServiceCollection services)
+    private static readonly string[] _defaultDevOrigins =
+    [
+        "http://localhost:8081",
+        "http://127.0.0.1:8081",
+    ];
+
+    public static IServiceCollection AddNosuSecurity(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
+        var configuredOrigins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+        var allowedOrigins = configuredOrigins
+            .Where(o => !string.IsNullOrWhiteSpace(o) && o.Trim() != "*")
+            .Select(o => o.Trim().TrimEnd('/'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        if (allowedOrigins.Length == 0 && environment.IsDevelopment())
+        {
+            allowedOrigins = _defaultDevOrigins;
+        }
+
+        services.AddCors(options =>
+        {
+            options.AddPolicy(WebCorsPolicy, policy =>
+            {
+                if (allowedOrigins.Length > 0)
+                {
+                    policy
+                        .WithOrigins(allowedOrigins)
+                        .AllowCredentials()
+                        .WithHeaders("Authorization", "Content-Type", "X-Nosu-Client", "X-Correlation-Id")
+                        .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS");
+                }
+            });
+        });
+
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();
@@ -87,6 +124,7 @@ internal static class SecurityExtensions
     public static IApplicationBuilder UseNosuSecurityHeaders(this IApplicationBuilder app) =>
         app.Use(async (context, next) =>
         {
+            context.Response.Headers["X-Frame-Options"] = "DENY";
             context.Response.Headers["X-Content-Type-Options"] = "nosniff";
             context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
             context.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";

@@ -27,6 +27,7 @@ public enum SessionRevocationReason
     PasswordChanged = 1,
     RefreshTokenReuse = 2,
     UserDisabled = 3,
+    PasswordReset = 4,
 }
 
 public sealed class UserSession : AggregateRoot<UserSessionId>

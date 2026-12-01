@@ -75,6 +75,14 @@ public static class IdentityErrors
         public static readonly Error InvalidRefreshToken = Error.Unauthorized(
             "Identity.Auth.InvalidRefreshToken",
             "The refresh token is invalid or expired.");
+
+        public static readonly Error InvalidPasswordResetToken = Error.Validation(
+            "Identity.Auth.InvalidPasswordResetToken",
+            "The password reset link is invalid or has expired.");
+
+        public static readonly Error CsrfValidationFailed = Error.Forbidden(
+            "Identity.Auth.CsrfValidationFailed",
+            "Request origin or client header validation failed.");
     }
 
     public static class Role

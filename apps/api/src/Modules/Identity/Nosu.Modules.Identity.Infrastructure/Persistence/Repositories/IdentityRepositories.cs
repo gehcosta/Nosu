@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Nosu.Modules.Identity.Application.Abstractions;
 using Nosu.Modules.Identity.Domain.Authorization;
+using Nosu.Modules.Identity.Domain.PasswordReset;
 using Nosu.Modules.Identity.Domain.SecurityEvents;
 using Nosu.Modules.Identity.Domain.Sessions;
 using Nosu.SharedKernel;
@@ -88,6 +89,39 @@ internal sealed class UserSessionRepository(IdentityDbContext dbContext) : IUser
         return revokedCount;
     }
 
+    public async Task<int> RevokeAllSessionsAsync(
+        UserId userId,
+        SessionRevocationReason reason,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken = default)
+    {
+        var sessionsToRevoke = await dbContext.UserSessions
+            .Where(s => s.UserId == userId && s.RevokedAt == null)
+            .Select(s => s.Id)
+            .ToArrayAsync(cancellationToken);
+
+        if (sessionsToRevoke.Length == 0)
+        {
+            return 0;
+        }
+
+        var revokedCount = await dbContext.UserSessions
+            .Where(s => sessionsToRevoke.Contains(s.Id) && s.RevokedAt == null)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(s => s.RevokedAt, utcNow)
+                    .SetProperty(s => s.RevokedReason, reason),
+                cancellationToken);
+
+        await dbContext.RefreshTokens
+            .Where(t => sessionsToRevoke.Contains(t.SessionId) && t.RevokedAt == null)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(t => t.RevokedAt, utcNow),
+                cancellationToken);
+
+        return revokedCount;
+    }
+
     public async Task RevokeSessionAsync(
         UserSessionId sessionId,
         SessionRevocationReason reason,
@@ -135,13 +169,65 @@ internal sealed class SecurityEventRepository(IdentityDbContext dbContext) : ISe
     public void Add(SecurityEvent securityEvent) => dbContext.SecurityEvents.Add(securityEvent);
 }
 
+internal sealed class PasswordResetTokenRepository(IdentityDbContext dbContext)
+    : IPasswordResetTokenRepository
+{
+    public void Add(PasswordResetToken token) => dbContext.PasswordResetTokens.Add(token);
+
+    public async Task<PasswordResetTokenLookup?> FindByTokenHashAsync(
+        byte[] tokenHash,
+        CancellationToken cancellationToken = default)
+    {
+        var token = await dbContext.PasswordResetTokens
+            .FirstOrDefaultAsync(t => t.TokenHash == tokenHash, cancellationToken);
+
+        if (token is null)
+        {
+            return null;
+        }
+
+        var user = await dbContext.Users
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(u => u.Id == token.UserId, cancellationToken);
+
+        return user is null ? null : new PasswordResetTokenLookup(token, user);
+    }
+
+    public async Task RevokeAllPendingAsync(
+        UserId userId,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.PasswordResetTokens
+            .Where(t => t.UserId == userId && t.UsedAt == null && t.RevokedAt == null)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(t => t.RevokedAt, utcNow),
+                cancellationToken);
+
+    public async Task<bool> TryConsumeAsync(
+        PasswordResetTokenId tokenId,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken = default)
+    {
+        var affected = await dbContext.PasswordResetTokens
+            .Where(t => t.Id == tokenId
+                && t.UsedAt == null
+                && t.RevokedAt == null
+                && t.ExpiresAt > utcNow)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(t => t.UsedAt, utcNow),
+                cancellationToken);
+
+        return affected == 1;
+    }
+}
+
 internal sealed class CurrentUserReader(IdentityDbContext dbContext) : ICurrentUserReader
 {
     public async Task<CurrentUserReadModel?> GetByIdAsync(
         UserId userId,
         CancellationToken cancellationToken = default)
     {
-        var user = await dbContext.Users
+        var row = await dbContext.Users
             .AsNoTracking()
             .Where(u => u.Id == userId)
             .Select(u => new
@@ -151,42 +237,37 @@ internal sealed class CurrentUserReader(IdentityDbContext dbContext) : ICurrentU
                 u.DisplayName,
                 IsEmailConfirmed = u.EmailConfirmedAt != null,
                 u.CreatedAt,
+                Roles = (
+                    from ur in dbContext.UserRoles
+                    join r in dbContext.Roles on ur.RoleId equals r.Id
+                    where ur.UserId == u.Id && r.Scope == RoleScope.Platform
+                    orderby r.Code
+                    select r.Code)
+                    .Distinct()
+                    .ToList(),
+                Permissions = (
+                    from ur in dbContext.UserRoles
+                    join r in dbContext.Roles on ur.RoleId equals r.Id
+                    join rp in dbContext.RolePermissions on r.Id equals rp.RoleId
+                    join p in dbContext.Permissions on rp.PermissionId equals p.Id
+                    where ur.UserId == u.Id && r.Scope == RoleScope.Platform
+                    orderby p.Code
+                    select p.Code)
+                    .Distinct()
+                    .ToList(),
             })
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (user is null)
-        {
-            return null;
-        }
-
-        var roles = await (
-            from ur in dbContext.UserRoles.AsNoTracking()
-            join r in dbContext.Roles.AsNoTracking() on ur.RoleId equals r.Id
-            where ur.UserId == userId && r.Scope == RoleScope.Platform
-            orderby r.Code
-            select r.Code)
-            .Distinct()
-            .ToArrayAsync(cancellationToken);
-
-        var permissions = await (
-            from ur in dbContext.UserRoles.AsNoTracking()
-            join r in dbContext.Roles.AsNoTracking() on ur.RoleId equals r.Id
-            join rp in dbContext.RolePermissions.AsNoTracking() on r.Id equals rp.RoleId
-            join p in dbContext.Permissions.AsNoTracking() on rp.PermissionId equals p.Id
-            where ur.UserId == userId && r.Scope == RoleScope.Platform
-            orderby p.Code
-            select p.Code)
-            .Distinct()
-            .ToArrayAsync(cancellationToken);
-
-        return new CurrentUserReadModel(
-            user.Id.Value,
-            user.Email,
-            user.DisplayName,
-            user.IsEmailConfirmed,
-            user.CreatedAt,
-            roles,
-            permissions);
+        return row is null
+            ? null
+            : new CurrentUserReadModel(
+                row.Id.Value,
+                row.Email,
+                row.DisplayName,
+                row.IsEmailConfirmed,
+                row.CreatedAt,
+                row.Roles,
+                row.Permissions);
     }
 }
 

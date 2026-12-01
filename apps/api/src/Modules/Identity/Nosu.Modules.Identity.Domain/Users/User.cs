@@ -147,6 +147,14 @@ public sealed class User : AggregateRoot<UserId>, IAuditableEntity, ISoftDeletab
         SecurityStamp = GenerateSecurityStamp();
     }
 
+    public void ResetPasswordHash(string newPasswordHash, DateTimeOffset utcNow)
+    {
+        ChangePasswordHash(newPasswordHash, utcNow);
+        AccessFailedCount = 0;
+        LastAccessFailedAt = null;
+        LockoutEndAt = null;
+    }
+
     public void UpdatePasswordHash(string rehashedPasswordHash)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rehashedPasswordHash);

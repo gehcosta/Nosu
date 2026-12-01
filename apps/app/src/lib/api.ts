@@ -1,9 +1,3 @@
-import { createNosuApiClient } from '@nosu/api-client';
-import { useSessionStore } from '../stores/useSessionStore';
+import { getApiClient } from './auth/sessionManager';
 
-const apiBaseUrl = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:5000';
-
-export const apiClient = createNosuApiClient({
-  baseUrl: apiBaseUrl,
-  getAccessToken: () => useSessionStore.getState().accessToken,
-});
+export const apiClient = getApiClient();

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Nosu.Modules.Identity.Domain.Authorization;
+using Nosu.Modules.Identity.Domain.PasswordReset;
 using Nosu.Modules.Identity.Domain.SecurityEvents;
 using Nosu.Modules.Identity.Domain.Sessions;
 using Nosu.Modules.Identity.Domain.Users;
@@ -239,7 +240,7 @@ internal sealed class UserSessionConfiguration : IEntityTypeConfiguration<UserSe
         builder.ToTable("user_sessions", t =>
             t.HasCheckConstraint(
                 "ck_user_sessions_revoked_reason",
-                "revoked_reason IS NULL OR revoked_reason IN ('Logout', 'PasswordChanged', 'RefreshTokenReuse', 'UserDisabled')"));
+                "revoked_reason IS NULL OR revoked_reason IN ('Logout', 'PasswordChanged', 'RefreshTokenReuse', 'UserDisabled', 'PasswordReset')"));
 
         builder.HasKey(x => x.Id).HasName("pk_user_sessions");
 
@@ -318,7 +319,7 @@ internal sealed class SecurityEventConfiguration : IEntityTypeConfiguration<Secu
         builder.ToTable("security_events", t =>
             t.HasCheckConstraint(
                 "ck_security_events_event_type",
-                "event_type IN ('UserRegistered', 'LoginSucceeded', 'LoginFailed', 'AccountLockedOut', 'SessionRefreshed', 'RefreshTokenReuseDetected', 'LoggedOut', 'PasswordChanged', 'SessionsRevoked', 'RoleAssigned')"));
+                "event_type IN ('UserRegistered', 'LoginSucceeded', 'LoginFailed', 'AccountLockedOut', 'SessionRefreshed', 'RefreshTokenReuseDetected', 'LoggedOut', 'PasswordChanged', 'SessionsRevoked', 'RoleAssigned', 'PasswordResetRequested', 'PasswordResetCompleted')"));
 
         builder.HasKey(x => x.Id).HasName("pk_security_events");
 
@@ -348,5 +349,39 @@ internal sealed class SecurityEventConfiguration : IEntityTypeConfiguration<Secu
 
         builder.HasIndex(x => new { x.EventType, x.OccurredAt })
             .HasDatabaseName("ix_security_events_event_type_occurred_at");
+    }
+}
+
+internal sealed class PasswordResetTokenConfiguration : IEntityTypeConfiguration<PasswordResetToken>
+{
+    public void Configure(EntityTypeBuilder<PasswordResetToken> builder)
+    {
+        builder.ToTable("password_reset_tokens");
+
+        builder.HasKey(x => x.Id).HasName("pk_password_reset_tokens");
+
+        builder.Property(x => x.Id)
+            .HasConversion(id => id.Value, value => new PasswordResetTokenId(value))
+            .ValueGeneratedNever();
+
+        builder.Property(x => x.UserId)
+            .HasConversion(id => id.Value, value => new UserId(value));
+
+        builder.Property(x => x.TokenHash)
+            .HasColumnType("bytea")
+            .IsRequired();
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(x => x.UserId)
+            .HasConstraintName("fk_password_reset_tokens_users_user_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(x => x.TokenHash)
+            .IsUnique()
+            .HasDatabaseName("uq_password_reset_tokens_token_hash");
+
+        builder.HasIndex(x => new { x.UserId, x.ExpiresAt })
+            .HasDatabaseName("ix_password_reset_tokens_user_id_expires_at");
     }
 }

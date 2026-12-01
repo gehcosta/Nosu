@@ -3,6 +3,7 @@ using Nosu.BuildingBlocks.Application.Abstractions;
 using Nosu.BuildingBlocks.Infrastructure.Persistence;
 using Nosu.Modules.Identity.Application.Abstractions;
 using Nosu.Modules.Identity.Domain.Authorization;
+using Nosu.Modules.Identity.Domain.PasswordReset;
 using Nosu.Modules.Identity.Domain.SecurityEvents;
 using Nosu.Modules.Identity.Domain.Sessions;
 using Nosu.Modules.Identity.Domain.Users;
@@ -33,6 +34,8 @@ public sealed class IdentityDbContext(
     public DbSet<UserSession> UserSessions => Set<UserSession>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
 
     public DbSet<SecurityEvent> SecurityEvents => Set<SecurityEvent>();
 
