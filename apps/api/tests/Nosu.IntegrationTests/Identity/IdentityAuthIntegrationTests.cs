@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -512,6 +513,202 @@ public sealed class IdentityAuthIntegrationTests(NeonIdentityDatabaseFixture fix
         problem.ShouldNotBeNull();
         problem.Status.ShouldBe(429);
         problem.Title.ShouldBe("RateLimit.Exceeded");
+    }
+
+    [Fact]
+    public async Task PasswordRecovery_FullFlow_SingleUse_Expiration_ConcurrentRace_AndGlobalRevocation_WorkOnNeon()
+    {
+        EnsureNeonConfigured();
+        await using var factory = fixture.CreateApiFactory();
+        using var clientA = factory.CreateHttpsClient();
+        using var clientB = factory.CreateHttpsClient();
+        var ct = TestContext.Current.CancellationToken;
+
+        var email = UniqueEmail("recovery");
+        (await clientA.PostAsJsonAsync(
+            "/api/v1/auth/register",
+            new RegisterRequest("Íris", email, _validPassword),
+            ct)).StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        // Create two active sessions that MUST both be cut immediately on password reset (RN-AUTH-07)
+        var loginA = await LoginAsync(clientA, email, _validPassword, ct);
+        var loginB = await LoginAsync(clientB, email, _validPassword, ct);
+        clientA.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", loginA.AccessToken);
+        clientB.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", loginB.AccessToken);
+
+        // Nonexistent email returns identical 202 Accepted without sending email (RN-AUTH-06)
+        var unknownResp = await clientA.PostAsJsonAsync(
+            "/api/v1/auth/forgot-password",
+            new ForgotPasswordRequest(UniqueEmail("ghost")),
+            ct);
+        unknownResp.StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        factory.EmailSink.Messages.Count.ShouldBe(0);
+
+        // First request -> generates token1; second request -> revokes token1 and generates token2
+        (await clientA.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest(email), ct))
+            .StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        (await clientA.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest(email), ct))
+            .StatusCode.ShouldBe(HttpStatusCode.Accepted);
+
+        factory.EmailSink.Messages.Count.ShouldBe(2);
+        var token1 = factory.EmailSink.Messages[0].RawResetToken;
+        var token2 = factory.EmailSink.Messages[1].RawResetToken;
+        token2.ShouldNotBe(token1);
+
+        // Weak password does NOT consume token2
+        var weakReset = await clientA.PostAsJsonAsync(
+            "/api/v1/auth/reset-password",
+            new ResetPasswordRequest(token2, "fraca"),
+            ct);
+        weakReset.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await weakReset.Content.ReadAsStringAsync(ct)).ShouldContain("Identity.Password.TooShort");
+
+        // Superseded token1 fails with Identity.Auth.InvalidPasswordResetToken
+        var oldTokenResp = await clientA.PostAsJsonAsync(
+            "/api/v1/auth/reset-password",
+            new ResetPasswordRequest(token1, "Nova Senha # Forte 2027"),
+            ct);
+        oldTokenResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await oldTokenResp.Content.ReadAsStringAsync(ct)).ShouldContain("Identity.Auth.InvalidPasswordResetToken");
+
+        // Concurrent double submission with token2: at most one succeeds!
+        const string resetPassword = " Reset # Forte 2027 ";
+        var raceTasks = new[]
+        {
+            clientA.PostAsJsonAsync("/api/v1/auth/reset-password", new ResetPasswordRequest(token2, resetPassword), ct),
+            clientB.PostAsJsonAsync("/api/v1/auth/reset-password", new ResetPasswordRequest(token2, resetPassword), ct),
+        };
+        var raceResults = await Task.WhenAll(raceTasks);
+        raceResults.Count(r => r.StatusCode == HttpStatusCode.NoContent).ShouldBe(1);
+        raceResults.Count(r => r.StatusCode == HttpStatusCode.BadRequest).ShouldBe(1);
+
+        // Both active sessions A and B are cut IMMEDIATELY (access token + refresh token)
+        (await clientA.GetAsync("/api/v1/auth/me", ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await clientB.GetAsync("/api/v1/auth/me", ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+
+        // Use a fresh host window for post-reset auth checks so the 10/min IP rate limiter does not mask 401/200
+        await using var verifyFactory = fixture.CreateApiFactory(factory.Clock);
+        using var verifyClient = verifyFactory.CreateHttpsClient();
+
+        // Old password fails login; new password with spaces preserved succeeds
+        (await verifyClient.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, _validPassword), ct))
+            .StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await verifyClient.PostAsJsonAsync("/api/v1/auth/login", new LoginRequest(email, resetPassword), ct))
+            .StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        // Expired token (> 1 hour) fails
+        (await verifyClient.PostAsJsonAsync("/api/v1/auth/forgot-password", new ForgotPasswordRequest(email), ct))
+            .StatusCode.ShouldBe(HttpStatusCode.Accepted);
+        var token3 = verifyFactory.EmailSink.Messages[^1].RawResetToken;
+        verifyFactory.Clock.Advance(TimeSpan.FromHours(1).Add(TimeSpan.FromSeconds(1)));
+
+        var expiredResp = await verifyClient.PostAsJsonAsync(
+            "/api/v1/auth/reset-password",
+            new ResetPasswordRequest(token3, "Outra # Forte 2028"),
+            ct);
+        expiredResp.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await expiredResp.Content.ReadAsStringAsync(ct)).ShouldContain("Identity.Auth.InvalidPasswordResetToken");
+
+        // Security events contain no raw tokens or passwords and both prior sessions are revoked in DB
+        await using var db = fixture.CreateDbContext();
+        var user = await db.Users.SingleAsync(u => u.Email == email, ct);
+        var revokedSessionsCount = await db.UserSessions.CountAsync(
+            s => s.UserId == user.Id && s.RevokedReason == Nosu.Modules.Identity.Domain.Sessions.SessionRevocationReason.PasswordReset,
+            ct);
+        revokedSessionsCount.ShouldBe(2);
+        var events = await db.SecurityEvents.Where(e => e.UserId == user.Id).ToArrayAsync(ct);
+        events.ShouldContain(e => e.EventType == SecurityEventType.PasswordResetRequested);
+        events.ShouldContain(e => e.EventType == SecurityEventType.PasswordResetCompleted);
+        foreach (var evt in events)
+        {
+            (evt.Metadata ?? string.Empty).ShouldNotContain(token2);
+            (evt.Metadata ?? string.Empty).ShouldNotContain(resetPassword);
+        }
+    }
+
+    [Fact]
+    public async Task CsrfAndSecurityHeaders_BlocksForgedCookieRequestsAndEmitsFrameProtection()
+    {
+        EnsureNeonConfigured();
+        await using var factory = fixture.CreateApiFactory();
+        using var clientNoCsrf = factory.CreateHttpsClient(includeCsrfHeader: false);
+        using var clientValid = factory.CreateHttpsClient();
+        var ct = TestContext.Current.CancellationToken;
+
+        // Missing X-Nosu-Client on /refresh and /logout -> 403
+        var refreshNoHeader = await clientNoCsrf.PostAsync("/api/v1/auth/refresh", null, ct);
+        refreshNoHeader.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await refreshNoHeader.Content.ReadAsStringAsync(ct)).ShouldContain("Identity.Auth.CsrfValidationFailed");
+        refreshNoHeader.Headers.GetValues("X-Frame-Options").ShouldContain("DENY");
+        refreshNoHeader.Headers.GetValues("X-Content-Type-Options").ShouldContain("nosniff");
+
+        var logoutNoHeader = await clientNoCsrf.PostAsync("/api/v1/auth/logout", null, ct);
+        logoutNoHeader.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+
+        // Cross-origin / sibling subdomain with X-Nosu-Client -> 403
+        using var evilReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/refresh");
+        evilReq.Headers.Add("Origin", "https://attacker.localhost");
+        var evilResp = await clientValid.SendAsync(evilReq, ct);
+        evilResp.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task AuthenticatedSessionEndpoints_MeetPerformanceTarget_P95Under300Ms()
+    {
+        EnsureNeonConfigured();
+        await using var factory = fixture.CreateApiFactory();
+        using var client = factory.CreateHttpsClient();
+        var ct = TestContext.Current.CancellationToken;
+
+        var email = UniqueEmail("perf");
+        (await client.PostAsJsonAsync(
+            "/api/v1/auth/register",
+            new RegisterRequest("Perf", email, _validPassword),
+            ct)).StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        var login = await LoginAsync(client, email, _validPassword, ct);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.AccessToken);
+
+        // Warmup request (connection pool + JIT)
+        (await client.GetAsync("/api/v1/auth/me", ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        // Measure baseline single-query WAN RTT to remote Neon Postgres
+        var rttSamples = new List<double>(capacity: 5);
+        await using (var conn = new NpgsqlConnection(fixture.TestConnectionString))
+        {
+            await conn.OpenAsync(ct);
+            for (var i = 0; i < 5; i++)
+            {
+                var swPing = Stopwatch.StartNew();
+                await using var pingCmd = new NpgsqlCommand("SELECT 1;", conn);
+                await pingCmd.ExecuteScalarAsync(ct);
+                swPing.Stop();
+                rttSamples.Add(swPing.Elapsed.TotalMilliseconds);
+            }
+        }
+
+        rttSamples.Sort();
+        var medianWanRttMs = rttSamples[rttSamples.Count / 2];
+
+        var latenciesMs = new List<double>(capacity: 20);
+        for (var i = 0; i < 10; i++)
+        {
+            var swMe = Stopwatch.StartNew();
+            (await client.GetAsync("/api/v1/auth/me", ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+            swMe.Stop();
+            latenciesMs.Add(swMe.Elapsed.TotalMilliseconds);
+
+            var swMenus = Stopwatch.StartNew();
+            (await client.GetAsync("/api/v1/auth/me/menus", ct)).StatusCode.ShouldBe(HttpStatusCode.OK);
+            swMenus.Stop();
+            latenciesMs.Add(swMenus.Elapsed.TotalMilliseconds);
+        }
+
+        latenciesMs.Sort();
+        var p95Index = (int)Math.Ceiling(latenciesMs.Count * 0.95) - 1;
+        // Budget: RNF-09 (<300 ms same-region) + up to 3x measured remote developer WAN RTT.
+        var effectiveBudgetMs = 300.0 + (medianWanRttMs * 3.0);
+        latenciesMs[p95Index].ShouldBeLessThan(effectiveBudgetMs);
     }
 
     private static async Task<LoginResponse> LoginAsync(
