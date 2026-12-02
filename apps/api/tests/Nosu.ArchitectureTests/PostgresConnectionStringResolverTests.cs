@@ -9,7 +9,7 @@ namespace Nosu.ArchitectureTests;
 public sealed class PostgresConnectionStringResolverTests
 {
     private const string _sampleNeonTemplate =
-        "postgresql://neondb_owner:{senha}@ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+        "postgresql://neondb_owner:{senha}@ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech/nosudb?sslmode=require&channel_binding=require";
 
     [Fact]
     public void Resolve_WhenNeonUriContainsSenhaPlaceholder_BuildsExpectedConnectionString()
@@ -22,7 +22,7 @@ public sealed class PostgresConnectionStringResolverTests
 
         var parsed = new NpgsqlConnectionStringBuilder(resolved);
         parsed.Host.ShouldBe("ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech");
-        parsed.Database.ShouldBe("neondb");
+        parsed.Database.ShouldBe("nosudb");
         parsed.Username.ShouldBe("neondb_owner");
         parsed.Password.ShouldBe(secretPassword);
         parsed.SslMode.ShouldBe(SslMode.Require);
@@ -33,7 +33,7 @@ public sealed class PostgresConnectionStringResolverTests
     public void Resolve_WhenKeyValueFormatContainsPlaceholder_ReplacesPasswordSafely()
     {
         const string template =
-            "Host=ep-example-pooler.us-east-2.aws.neon.tech;Database=neondb;Username=neondb_owner;Password={senha};Ssl Mode=Require;Channel Binding=Require";
+            "Host=ep-example-pooler.us-east-2.aws.neon.tech;Database=nosudb;Username=neondb_owner;Password={senha};Ssl Mode=Require;Channel Binding=Require";
 
         var resolved = PostgresConnectionStringResolver.Resolve(
             template,

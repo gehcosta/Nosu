@@ -8,7 +8,7 @@ namespace Nosu.Tools.Mcp.Tests;
 public sealed class PostgresConnectionResolverTests
 {
     private const string _neonUriTemplate =
-        "postgresql://neondb_owner:{senha}@ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+        "postgresql://neondb_owner:{senha}@ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech/nosudb?sslmode=require&channel_binding=require";
 
     [Fact]
     public void Resolve_WhenUriUsesSenhaPlaceholder_ProducesValidNpgsqlConnectionString()
@@ -21,7 +21,7 @@ public sealed class PostgresConnectionResolverTests
 
         var builder = new NpgsqlConnectionStringBuilder(resolved);
         builder.Host.ShouldBe("ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech");
-        builder.Database.ShouldBe("neondb");
+        builder.Database.ShouldBe("nosudb");
         builder.Username.ShouldBe("neondb_owner");
         builder.Password.ShouldBe(password);
         builder.SslMode.ShouldBe(SslMode.Require);

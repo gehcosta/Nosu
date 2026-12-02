@@ -44,7 +44,7 @@ Quando um comando exige confirmação:
 A connection string base fica em `src/Nosu.Tools.Mcp/appsettings.json` (podendo ser sobrescrita via `appsettings.local.json`, `dotnet user-secrets` ou variável `ConnectionStrings__Nosu`) usando o placeholder `{senha}`:
 
 ```text
-postgresql://neondb_owner:{senha}@ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+postgresql://neondb_owner:{senha}@ep-winter-scene-beio8fhx-pooler.c-9.us-east-2.aws.neon.tech/nosudb?sslmode=require&channel_binding=require
 ```
 
 A senha real nunca é versionada: ela é lida em tempo de execução da variável de ambiente de processo ou de usuário **`POSTGRE_CONNSTRING_PASS`**.
