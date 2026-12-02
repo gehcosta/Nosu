@@ -25,6 +25,8 @@ public enum SecurityEventType
     PasswordChanged = 7,
     SessionsRevoked = 8,
     RoleAssigned = 9,
+    PasswordResetRequested = 10,
+    PasswordResetCompleted = 11,
 }
 
 public sealed class SecurityEvent : Entity<SecurityEventId>

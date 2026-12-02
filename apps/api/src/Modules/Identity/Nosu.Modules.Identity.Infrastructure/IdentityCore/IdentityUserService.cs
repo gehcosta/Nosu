@@ -117,6 +117,28 @@ internal sealed class IdentityUserService(
         return Result.Success();
     }
 
+    public async Task<Result> ResetPasswordAsync(
+        User user,
+        string newPassword,
+        CancellationToken cancellationToken = default)
+    {
+        foreach (var validator in userManager.PasswordValidators)
+        {
+            var validationResult = await validator.ValidateAsync(userManager, user, newPassword);
+            if (!validationResult.Succeeded)
+            {
+                return Result.Failure(MapIdentityFailure(validationResult));
+            }
+        }
+
+        var newHash = passwordHasher.HashPassword(user, newPassword);
+        user.ResetPasswordHash(newHash, timeProvider.GetUtcNow());
+        var updateResult = await userManager.UpdateAsync(user);
+        return updateResult.Succeeded
+            ? Result.Success()
+            : Result.Failure(MapIdentityFailure(updateResult));
+    }
+
     private static Error MapIdentityFailure(IdentityResult identityResult)
     {
         var errors = identityResult.Errors.ToArray();

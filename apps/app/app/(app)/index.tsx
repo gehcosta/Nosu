@@ -1,5 +1,5 @@
-import { DashboardScreen } from '../../src/features/dashboard';
+import { SessionDiagnosticsScreen } from '../../src/features/auth';
 
-export default function DashboardRoute() {
-  return <DashboardScreen />;
+export default function AuthenticatedHomeRoute() {
+  return <SessionDiagnosticsScreen />;
 }

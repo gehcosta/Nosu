@@ -1,0 +1,43 @@
+## 1. Documentação e alinhamento da knowledge base
+
+- [x] 1.1 Atualizar `docs/product/modules/01-identidade-e-acesso.md` com o escopo da Fase 1.2 (`AUTH-06`, `AUTH-07`, `AUTH-12` no mobile web, endpoints `forgot-password` e `reset-password`, códigos `Identity.Auth.InvalidPasswordResetToken` e `Identity.Auth.CsrfValidationFailed`, e tela temporária de diagnóstico pós-login)
+- [x] 1.2 Atualizar `docs/architecture/security.md`, `docs/architecture/frontend.md`, `docs/engineering/local-setup.md` e `docs/product/01-glossario.md` (`PasswordResetToken`, proteção anti-CSRF em rotas de cookie, proxy `/api` em dev, CSP na Vercel e fluxo de refresh com `navigator.locks`)
+
+## 2. Back-end: Recuperação de senha e blindagem CSRF/CORS/Headers
+
+- [x] 2.1 Implementar no `Domain` a entidade `PasswordResetToken` (`PasswordResetTokenId` UUID v7, validade de 1 h, revogação e uso único), `SessionRevocationReason.PasswordReset`, `SecurityEventType` (`PasswordResetRequested`, `PasswordResetCompleted`) e erros `Identity.Auth.InvalidPasswordResetToken` e `Identity.Auth.CsrfValidationFailed`
+- [x] 2.2 Implementar na `Application` as abstrações `IPasswordResetTokenRepository` e `IPasswordResetEmailSender`, `RequestPasswordResetCommand` + validator + handler (resposta uniforme `202`, hash fantasma contra enumeração temporal `RN-AUTH-06` e invalidação de pendentes) e `ResetPasswordCommand` + validator + handler (validação `RN-AUTH-02` antes do consumo, consumo atômico, reset Argon2id limpando lockout e revogação global de sessões `RN-AUTH-07`)
+- [x] 2.3 Implementar na `Infrastructure` o mapeamento `PasswordResetTokenConfiguration` (`identity.password_reset_tokens` em `snake_case`), atualizar `ck_security_events_event_type`, gerar a migration aditiva `AddPasswordResetTokens` e implementar `ResendPasswordResetEmailSender` com `Microsoft.Extensions.Http.Resilience` + adaptador seguro de dev/teste (sem jamais logar o token bruto)
+- [x] 2.4 Implementar na `Presentation` e em `Nosu.Api`: rotas públicas `POST /api/v1/auth/forgot-password` e `POST /api/v1/auth/reset-password` (rate limit `auth`), filtro anti-CSRF (`X-Nosu-Client: web` + validação estrita de `Origin`) em `POST /api/v1/auth/refresh` e `POST /api/v1/auth/logout`, cabeçalho `X-Frame-Options: DENY` e política CORS restrita por origem exata em `Development` (`AllowCredentials`, sem curinga `*`)
+- [x] 2.5 Exportar `apps/api/openapi/v1.json` atualizado e regenerar `packages/api-client/src/schema.gen.ts` (`pnpm --filter @nosu/api-client run generate`)
+
+## 3. Cliente HTTP, sessão exclusivamente em memória e infraestrutura web
+
+- [x] 3.1 Estender `packages/api-client/src/index.ts` para suportar `credentials: 'include'`, envio automático de `X-Nosu-Client: web` e interceptador de `401` com repetição máxima de 1 tentativa apenas para rotas autenticadas (excluindo `/api/v1/auth/login|register|refresh|logout|forgot-password|reset-password`)
+- [x] 3.2 Evoluir `apps/app/src/stores/useSessionStore.ts` mantendo `phase`, `accessToken`, `accessTokenExpiresAt`, `user` (`roles` e `permissions`), `menus` e `sessionEvents` sanitizados estritamente em memória (zero `localStorage`, `sessionStorage` ou `IndexedDB`)
+- [x] 3.3 Implementar coordenador de sessão em `apps/app/src/lib/auth/` com refresh _single-flight_ na aba, serialização entre abas via `navigator.locks`, propagação imediata de logout via `BroadcastChannel('nosu:auth')` (sem trafegar tokens) e `teardownSession()` executando limpeza atômica da store + `queryClient.clear()`
+- [x] 3.4 Configurar proxy `/api` para `http://localhost:5189` em `apps/app/metro.config.js`, alinhar `apps/app/.env.example` e atualizar `apps/app/vercel.json` com rewrite `/api/:path*` e cabeçalhos `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` e `Permissions-Policy`
+
+## 4. Schemas Zod, tradução ProblemDetails, privilégios RBAC e guardas de rota
+
+- [x] 4.1 Implementar `passwordPolicySchema.ts` espelhando `PasswordPolicy.cs` (`8..128` caracteres, espaços simples permitidos sem `trim`, maiúscula, minúscula, dígito, especial imprimível e rejeição de caracteres de controle/whitespaces não-espaço) e os schemas `signUpSchema`, `signInSchema` (sem `trim` na senha), `forgotPasswordSchema`, `resetPasswordSchema` e `changePasswordSchema`
+- [x] 4.2 Implementar mapeador `problemDetails.ts` e atualizar `apps/app/src/locales/pt-BR/common.json` traduzindo todos os códigos `Identity.User.*`, `Identity.Password.*`, `Identity.Auth.*`, `RateLimit.Exceeded`, `Server.Failure` e chaves `menu.*` para `pt-BR`, ocultando detalhes técnicos em erros `5xx`
+- [x] 4.3 Implementar `useAuthBootstrap` em `apps/app/app/_layout.tsx` (hidratando `/auth/refresh` → `/auth/me` + `/auth/me/menus` sem _flash_ de conteúdo privado), guardas declarativas em `app/(auth)/_layout.tsx`, `app/(app)/_layout.tsx` e `app/(onboarding)/_layout.tsx` (mantendo redirecionamento automático para `(onboarding)` desativado até existir `Households`) e seletores enxutos `useHasRole` / `useHasPermission`
+
+## 5. Telas Mobile-First e tela branca temporária de diagnóstico pós-login
+
+- [x] 5.1 Integrar `SignUpScreen`, `SignInScreen` e `ForgotPasswordScreen` ao `@nosu/api-client` com React Hook Form + Zod, layout responsivo (`360 px+`), alvos `>= 44 px`, atributos de acessibilidade e bloqueio de submissões duplicadas
+- [x] 5.2 Criar rota `apps/app/app/(auth)/reset-password.tsx` e `ResetPasswordScreen` capturando o token apenas em memória na montagem, removendo imediatamente `?token=...` da URL/histórico do navegador e concluindo `POST /api/v1/auth/reset-password`
+- [x] 5.3 Implementar componente/modal acessível `ChangePasswordModal` integrado a `POST /api/v1/auth/change-password` mantendo a sessão atual e revogando sessões paralelas
+- [x] 5.4 Implementar `SessionDiagnosticsScreen` em `apps/app/app/(app)/index.tsx` (fundo branco limpo, dados da conta, destaque para `SystemAdministrator` e permissões efetivas, árvore `/auth/me/menus`, contagem regressiva em tempo real de `accessTokenExpiresAt`, verificação local confirmando `localStorage`/`sessionStorage`/`document.cookie` sem tokens, log cronológico sanitizado da sessão e ações _Renovar Sessão_, _Revalidar Privilégios_, _Alterar Senha_ e _Encerrar Sessão_ — sem jamais exibir ou logar tokens brutos)
+
+## 6. Suíte agressiva de testes de velocidade, funcionalidade e segurança
+
+- [x] 6.1 Adicionar testes unitários e de arquitetura no back-end cobrindo `PasswordResetToken`, handlers `RequestPasswordReset`/`ResetPassword`, redação de segredos em `ToString()`, filtro anti-CSRF e regras de camadas (`Nosu.ArchitectureTests`)
+- [x] 6.2 Adicionar testes de integração agressivos no Neon Postgres cobrindo: fluxo completo de recuperação de senha, expiração em 1 h (`FakeTimeProvider`), submissão concorrente do mesmo token de reset (consumo único), anti-enumeração, revogação imediata de todas as sessões após reset/logout, bloqueio `403` contra ataques CSRF (origem cruzada/subdomínio/sem `X-Nosu-Client`), detecção de reuso de refresh token, rate limit `429`, ausência total de segredos em `security_events`/logs e verificação de latência (`P95 < 300 ms`) nas rotas de sessão/hidratação
+- [x] 6.3 Adicionar testes em `packages/api-client` e `apps/app` (Jest + React Native Testing Library) cobrindo: interceptor `401` _single-flight_ (múltiplas falhas simultâneas gerando apenas 1 refresh), serialização entre abas (`navigator.locks`) e desconexão cruzada (`BroadcastChannel`), isolamento pós-acesso (`queryClient.clear()` ao trocar de Usuário A para Usuário B na mesma aba), ausência de tokens em `localStorage`/`sessionStorage`/`document.cookie`/console, limpeza de `?token=` na URL de reset, escape seguro contra payloads XSS em campos de texto, frases-senha com espaços preservados, tradução completa de `ProblemDetails`, guardas de rota sem _flash_ e reflexo imediato de `SystemAdministrator` na tela branca de diagnóstico
+
+## 7. Validação ponta a ponta, bootstrap do SystemAdministrator e qualidade final
+
+- [x] 7.1 Aplicar a migration `AddPasswordResetTokens` no banco Neon de desenvolvimento, cadastrar a conta de homologação do usuário e executar `apps/api/scripts/sql/grant-system-administrator.sql` (sem versionar credenciais) para disponibilizar o login com privilégio máximo `SystemAdministrator`
+- [x] 7.2 Executar validação completa (`dotnet build apps/api/Nosu.slnx`, `dotnet format apps/api/Nosu.slnx --verify-no-changes`, `dotnet test --solution apps/api/Nosu.slnx`, `pnpm run format:check`, `pnpm -r run lint`, `pnpm -r run typecheck`, `pnpm -r run test`, `pnpm -r run build`) e organizar commits semânticos atômicos na branch `feat/auth-web`

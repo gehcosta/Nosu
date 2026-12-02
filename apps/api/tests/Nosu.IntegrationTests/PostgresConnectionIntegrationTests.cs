@@ -34,7 +34,7 @@ public sealed class PostgresConnectionIntegrationTests : IClassFixture<NosuApiWe
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
 
         (await reader.ReadAsync(TestContext.Current.CancellationToken)).ShouldBeTrue();
-        reader.GetString(0).ShouldBe("neondb");
+        reader.GetString(0).ShouldBe("nosudb");
         reader.GetString(1).ShouldBe("neondb_owner");
         reader.GetString(2).ShouldContain("PostgreSQL");
     }

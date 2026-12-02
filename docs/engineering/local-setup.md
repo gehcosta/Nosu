@@ -52,13 +52,14 @@ dotnet test --solution tools/Nosu.Tools.slnx        # Valida o servidor MCP (fer
 
 ## 5. Variáveis de ambiente
 
-| Onde                                  | Variável                  | Descrição                                                   |
-| ------------------------------------- | ------------------------- | ----------------------------------------------------------- |
-| Ambiente do usuário / processo        | `POSTGRE_CONNSTRING_PASS` | Senha do PostgreSQL injetada no placeholder `{senha}`       |
-| API e MCP (`user-secrets` / ambiente) | `ConnectionStrings:Nosu`  | Connection string Neon (pooled, formato URI ou chave-valor) |
-| API                                   | `Jwt:SigningKey`          | Chave de assinatura do JWT (≥ 256 bits)                     |
-| API                                   | `Email:ResendApiKey`      | Chave do provedor de e-mail                                 |
-| App (`apps/app/.env.local`)           | `EXPO_PUBLIC_API_URL`     | URL da API (local: `http://localhost:5000`)                 |
+| Onde                                  | Variável                  | Descrição                                                                                |
+| ------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------- |
+| Ambiente do usuário / processo        | `POSTGRE_CONNSTRING_PASS` | Senha do PostgreSQL injetada no placeholder `{senha}`                                    |
+| API e MCP (`user-secrets` / ambiente) | `ConnectionStrings:Nosu`  | Connection string Neon (pooled, formato URI ou chave-valor)                              |
+| API                                   | `Jwt:SigningKey`          | Chave de assinatura do JWT (≥ 256 bits)                                                  |
+| API                                   | `Email:ResendApiKey`      | Chave do provedor de e-mail Resend (opcional em dev; se omitida, usa envio seguro local) |
+| API                                   | `Auth:FrontendBaseUrl`    | URL base do app web para links de recuperação (local: `http://localhost:8081`)           |
+| App (`apps/app/.env.local`)           | `EXPO_PUBLIC_API_URL`     | URL da API (deixe vazio na web local para usar o proxy `/api` → `http://localhost:5189`) |
 
 Modelos ficam em arquivos `.env.example` (versionados); valores reais nunca são commitados.
 

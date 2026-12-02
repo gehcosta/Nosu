@@ -64,7 +64,7 @@ builder.Services
         typeof(Program).Assembly,
         typeof(IdentityPresentationAssembly).Assembly)
     .AddNosuOpenApi()
-    .AddNosuSecurity();
+    .AddNosuSecurity(builder.Configuration, builder.Environment);
 
 var app = builder.Build();
 
@@ -74,6 +74,7 @@ app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSerilogRequestLogging();
 app.UseNosuSecurityHeaders();
+app.UseCors(SecurityExtensions.WebCorsPolicy);
 
 if (!app.Environment.IsDevelopment())
 {

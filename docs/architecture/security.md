@@ -5,7 +5,8 @@
 - **ASP.NET Core Identity (`AddIdentityCore<User>`)** confinado na `Infrastructure` com `NosuUserStore` customizado em `identity.users` (`snake_case`, `UUID v7`, sem tabelas `AspNet*`): gestão de credenciais, normalização, `SecurityStamp`, lockout integrado ao `TimeProvider` e **`IPasswordHasher<User>` com Argon2id** (formato PHC, salt aleatório de 16 bytes, `m=19456, t=2, p=1`, rehash transparente via `SuccessRehashNeeded`).
 - **JWT** assinado (HS256, access token de 15 min) com claims mínimas: `sub` (UserId), `email`, `jti`, `sid` (SessionId). Validação estrita na inicialização (`Jwt:SigningKey` ≥ 256 bits) e algoritmo fixo.
 - **Validação de sessão por requisição (corte imediato no logout):** toda requisição autenticada valida `user_sessions` ⨝ `users` (`AsNoTracking`, sem cache entre requisições) no evento `OnTokenValidated`. Logout (identificando a sessão pelo cookie `nosu_rt` e/ou pela claim `sid` do Bearer), troca de senha, reuso de token ou desativação do usuário cortam o acesso na hora (`401`).
-- **Refresh token** opaco (256 bits aleatórios), armazenado **apenas como hash SHA-256** no banco, validade de 30 dias, **rotação atômica a cada uso** e **detecção de reuso** (revoga a sessão inteira).
+- **Refresh token** opaco (256 bits aleatórios), armazenado **apenas como hash SHA-256** no banco, validade de 30 dias, **rotação atômica a cada uso** e **detecção de reuso** (revoga a sessão inteira). No cliente web, a renovação usa _single-flight_ por aba e serialização via `navigator.locks` entre abas (sem trafegar tokens em `BroadcastChannel`), além de `queryClient.clear()` + sinal `SESSION_CLEARED` no logout.
+- **Recuperação de senha (`AUTH-06`, `AUTH-07`)**: token opaco de 256 bits armazenado apenas como hash SHA-256 em `identity.password_reset_tokens`, validade de 1 hora (`RN-AUTH-05`), uso único com consumo atômico, resposta uniforme `202 Accepted` sem enumeração (`RN-AUTH-06`), revogação imediata de todas as sessões ativas ao redefinir (`RN-AUTH-07`) e envio resiliente via Resend (`Microsoft.Extensions.Http.Resilience`).
 - A residência ativa e as permissões **não** vão no JWT: a residência é informada na rota e validada a cada requisição, e as permissões de plataforma são consultadas no servidor por requisição (mudanças de papel valem na próxima requisição sem novo login).
 
 ### Entrega dos tokens por plataforma
@@ -37,17 +38,17 @@ Defesa em profundidade:
 
 ## Proteções gerais
 
-| Ameaça                            | Mitigação                                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------------------------- |
-| Força bruta / credential stuffing | Rate limiting por IP e por e-mail em `/auth/*`; lockout (RN-AUTH-03)                          |
-| Enumeração de contas              | Respostas genéricas em login/recuperação                                                      |
-| CSRF                              | Cookie `SameSite=Strict` restrito ao path de refresh; demais rotas usam Bearer                |
-| XSS                               | React escapa por padrão; Content-Security-Policy na Vercel; sem `dangerouslySetInnerHTML`     |
-| Injeção SQL                       | EF Core / parâmetros; nunca concatenar SQL                                                    |
-| IDOR                              | Escopo por residência + verificação de autoria em edição/exclusão                             |
-| Vazamento de segredos             | Secret Manager (GCP), env da Vercel, `dotnet user-secrets` local; varredura de segredos no CI |
-| Dados sensíveis em log            | Serilog com destructuring seguro; nunca logar senha, token ou corpo de auth                   |
-| Cabeçalhos                        | HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`                       |
+| Ameaça                            | Mitigação                                                                                                                       |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Força bruta / credential stuffing | Rate limiting por IP e por e-mail em `/auth/*`; lockout (RN-AUTH-03)                                                            |
+| Enumeração de contas              | Respostas genéricas em login/recuperação                                                                                        |
+| CSRF                              | Cookie `SameSite=Strict` + cabeçalho obrigatório `X-Nosu-Client: web` e validação estrita de `Origin` em `/refresh` e `/logout` |
+| XSS                               | React escapa por padrão; `Content-Security-Policy` e `X-Frame-Options: DENY` na Vercel/API; sem `dangerouslySetInnerHTML`       |
+| Injeção SQL                       | EF Core / parâmetros; nunca concatenar SQL                                                                                      |
+| IDOR                              | Escopo por residência + verificação de autoria em edição/exclusão                                                               |
+| Vazamento de segredos             | Secret Manager (GCP), env da Vercel, `dotnet user-secrets` local; varredura de segredos no CI                                   |
+| Dados sensíveis em log            | Serilog com destructuring seguro; nunca logar senha, token, link de recuperação ou corpo de auth                                |
+| Cabeçalhos                        | HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, CSP                  |
 
 ## LGPD
 

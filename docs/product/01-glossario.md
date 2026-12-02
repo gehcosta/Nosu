@@ -4,22 +4,23 @@ Linguagem ubíqua do Nōsu. **Documentação e UI usam o termo em pt-BR; código
 
 ## Núcleo
 
-| pt-BR (docs/UI)             | Código (inglês)         | Definição                                                                    |
-| --------------------------- | ----------------------- | ---------------------------------------------------------------------------- |
-| Usuário                     | `User`                  | Pessoa com conta no Nōsu (credenciais e perfil).                             |
-| Perfil                      | `UserProfile`           | Dados públicos do usuário dentro do app: nome de exibição, foto.             |
-| Sessão                      | `UserSession`           | Sessão autenticada de um navegador/dispositivo; família de refresh tokens.   |
-| Token de renovação          | `RefreshToken`          | Token opaco rotativo armazenado apenas como hash para renovar uma sessão.    |
-| Papel de plataforma         | `Role` / `RoleScope`    | Papel catalogado no módulo `Identity` com escopo `Platform` ou `Household`.  |
-| Permissão                   | `Permission`            | Capacidade granular verificada no servidor (`<modulo>.<recurso>.<acao>`).    |
-| Item de menu                | `MenuItem`              | Entrada de navegação hierárquica filtrada por permissão e chave i18n.        |
-| Evento de segurança         | `SecurityEvent`         | Registro imutável de auditoria de autenticação e controle de acesso.         |
-| Residência                  | `Household`             | Casa compartilhada. Unidade de isolamento de dados (tenant).                 |
-| Morador / Membro            | `Member` / `Membership` | Vínculo de um usuário com uma residência, com um papel.                      |
-| Papel                       | `HouseholdRole`         | Nível de acesso na residência: `Administrator` ou `Member`.                  |
-| Administrador               | `Administrator`         | Membro que gerencia residência, membros e configurações.                     |
-| Convite                     | `Invitation`            | Pedido para um usuário entrar em uma residência; tem código/link e validade. |
-| Configurações da residência | `HouseholdSettings`     | Preferências: fuso horário, moeda, módulos habilitados.                      |
+| pt-BR (docs/UI)             | Código (inglês)         | Definição                                                                          |
+| --------------------------- | ----------------------- | ---------------------------------------------------------------------------------- |
+| Usuário                     | `User`                  | Pessoa com conta no Nōsu (credenciais e perfil).                                   |
+| Perfil                      | `UserProfile`           | Dados públicos do usuário dentro do app: nome de exibição, foto.                   |
+| Sessão                      | `UserSession`           | Sessão autenticada de um navegador/dispositivo; família de refresh tokens.         |
+| Token de renovação          | `RefreshToken`          | Token opaco rotativo armazenado apenas como hash para renovar uma sessão.          |
+| Token de redefinição        | `PasswordResetToken`    | Token opaco de uso único (validade de 1 h) armazenado como hash para trocar senha. |
+| Papel de plataforma         | `Role` / `RoleScope`    | Papel catalogado no módulo `Identity` com escopo `Platform` ou `Household`.        |
+| Permissão                   | `Permission`            | Capacidade granular verificada no servidor (`<modulo>.<recurso>.<acao>`).          |
+| Item de menu                | `MenuItem`              | Entrada de navegação hierárquica filtrada por permissão e chave i18n.              |
+| Evento de segurança         | `SecurityEvent`         | Registro imutável de auditoria de autenticação e controle de acesso.               |
+| Residência                  | `Household`             | Casa compartilhada. Unidade de isolamento de dados (tenant).                       |
+| Morador / Membro            | `Member` / `Membership` | Vínculo de um usuário com uma residência, com um papel.                            |
+| Papel                       | `HouseholdRole`         | Nível de acesso na residência: `Administrator` ou `Member`.                        |
+| Administrador               | `Administrator`         | Membro que gerencia residência, membros e configurações.                           |
+| Convite                     | `Invitation`            | Pedido para um usuário entrar em uma residência; tem código/link e validade.       |
+| Configurações da residência | `HouseholdSettings`     | Preferências: fuso horário, moeda, módulos habilitados.                            |
 
 ## Tarefas domésticas
 

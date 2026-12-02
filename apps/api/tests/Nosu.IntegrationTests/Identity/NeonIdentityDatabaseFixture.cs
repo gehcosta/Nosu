@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -12,7 +13,9 @@ using Nosu.BuildingBlocks.Application.Abstractions;
 using Nosu.BuildingBlocks.Infrastructure.Persistence;
 using Nosu.BuildingBlocks.Presentation.Authorization;
 using Nosu.BuildingBlocks.Presentation.Endpoints;
+using Nosu.Modules.Identity.Application.Abstractions;
 using Nosu.Modules.Identity.Infrastructure.Persistence;
+using Nosu.Modules.Identity.Presentation;
 using Nosu.SharedKernel;
 using Npgsql;
 using Xunit;
@@ -212,13 +215,26 @@ public sealed class IdentityApiFactory(
 
     public FakeTimeProvider Clock { get; } = timeProvider;
 
-    public HttpClient CreateHttpsClient(bool handleCookies = true) =>
-        CreateClient(new WebApplicationFactoryClientOptions
+    public TestPasswordResetEmailSink EmailSink { get; } = new();
+
+    public HttpClient CreateHttpsClient(bool handleCookies = true, bool includeCsrfHeader = true)
+    {
+        var client = CreateClient(new WebApplicationFactoryClientOptions
         {
             BaseAddress = new Uri("https://localhost"),
             HandleCookies = handleCookies,
             AllowAutoRedirect = false,
         });
+
+        if (includeCsrfHeader)
+        {
+            client.DefaultRequestHeaders.Add(
+                CookieCsrfEndpointFilter.ClientHeaderName,
+                CookieCsrfEndpointFilter.ExpectedClientHeaderValue);
+        }
+
+        return client;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -235,8 +251,34 @@ public sealed class IdentityApiFactory(
         {
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Clock);
+            services.RemoveAll<IPasswordResetEmailSender>();
+            services.AddSingleton<IPasswordResetEmailSender>(EmailSink);
             services.AddTransient<IEndpoint, AdminPermissionProbeEndpoint>();
         });
+    }
+
+    public sealed record CapturedResetEmail(
+        string RecipientEmail,
+        string DisplayName,
+        string RawResetToken,
+        DateTimeOffset ExpiresAt);
+
+    public sealed class TestPasswordResetEmailSink : IPasswordResetEmailSender
+    {
+        private readonly ConcurrentQueue<CapturedResetEmail> _messages = new();
+
+        public IReadOnlyList<CapturedResetEmail> Messages => _messages.ToArray();
+
+        public Task SendPasswordResetAsync(
+            string recipientEmail,
+            string displayName,
+            string rawResetToken,
+            DateTimeOffset expiresAt,
+            CancellationToken cancellationToken = default)
+        {
+            _messages.Enqueue(new CapturedResetEmail(recipientEmail, displayName, rawResetToken, expiresAt));
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class AdminPermissionProbeEndpoint : IEndpoint

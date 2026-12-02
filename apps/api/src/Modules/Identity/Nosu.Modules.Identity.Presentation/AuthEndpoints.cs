@@ -6,10 +6,12 @@ using Microsoft.AspNetCore.Routing;
 using Nosu.BuildingBlocks.Presentation.Endpoints;
 using Nosu.BuildingBlocks.Presentation.Results;
 using Nosu.Modules.Identity.Application.Auth.ChangePassword;
+using Nosu.Modules.Identity.Application.Auth.ForgotPassword;
 using Nosu.Modules.Identity.Application.Auth.Login;
 using Nosu.Modules.Identity.Application.Auth.Logout;
 using Nosu.Modules.Identity.Application.Auth.Refresh;
 using Nosu.Modules.Identity.Application.Auth.Register;
+using Nosu.Modules.Identity.Application.Auth.ResetPassword;
 using Nosu.Modules.Identity.Application.Me.GetCurrentUser;
 using Nosu.Modules.Identity.Application.Me.GetCurrentUserMenus;
 using Nosu.Modules.Identity.Presentation.Contracts;
@@ -42,6 +44,7 @@ public sealed class AuthEndpoints : IEndpoint
         group
             .MapPost("/refresh", RefreshAsync)
             .AllowAnonymous()
+            .AddEndpointFilter<CookieCsrfEndpointFilter>()
             .RequireRateLimiting(_authRateLimitPolicy)
             .WithName("RefreshSession")
             .WithSummary("Renova a sessão rotacionando o refresh token do cookie httpOnly.");
@@ -49,9 +52,24 @@ public sealed class AuthEndpoints : IEndpoint
         group
             .MapPost("/logout", LogoutAsync)
             .AllowAnonymous()
+            .AddEndpointFilter<CookieCsrfEndpointFilter>()
             .RequireRateLimiting(_writeRateLimitPolicy)
             .WithName("LogoutSession")
             .WithSummary("Encerra a sessão imediatamente, revogando o acesso do JWT e removendo o cookie de refresh.");
+
+        group
+            .MapPost("/forgot-password", ForgotPasswordAsync)
+            .AllowAnonymous()
+            .RequireRateLimiting(_authRateLimitPolicy)
+            .WithName("ForgotPassword")
+            .WithSummary("Solicita o envio de link de uso único para redefinição de senha sem revelar se o e-mail existe.");
+
+        group
+            .MapPost("/reset-password", ResetPasswordAsync)
+            .AllowAnonymous()
+            .RequireRateLimiting(_authRateLimitPolicy)
+            .WithName("ResetPassword")
+            .WithSummary("Redefine a senha utilizando token de uso único válido e revoga imediatamente todas as sessões ativas.");
 
         group
             .MapGet("/me", GetCurrentUserAsync)
@@ -194,6 +212,34 @@ public sealed class AuthEndpoints : IEndpoint
     {
         var result = await sender.Send(
             new ChangePasswordCommand(request.CurrentPassword, request.NewPassword),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? TypedResults.NoContent()
+            : ApiResults.Problem(result);
+    }
+
+    private static async Task<Results<Accepted, ProblemHttpResult>> ForgotPasswordAsync(
+        ForgotPasswordRequest request,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new RequestPasswordResetCommand(request.Email),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? TypedResults.Accepted((string?)null)
+            : ApiResults.Problem(result);
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> ResetPasswordAsync(
+        ResetPasswordRequest request,
+        ISender sender,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(
+            new ResetPasswordCommand(request.Token, request.NewPassword),
             cancellationToken);
 
         return result.IsSuccess

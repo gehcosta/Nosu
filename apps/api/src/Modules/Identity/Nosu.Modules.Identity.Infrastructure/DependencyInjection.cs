@@ -11,6 +11,7 @@ using Nosu.Modules.Identity.Application.Abstractions;
 using Nosu.Modules.Identity.Contracts;
 using Nosu.Modules.Identity.Domain.Users;
 using Nosu.Modules.Identity.Infrastructure.IdentityCore;
+using Nosu.Modules.Identity.Infrastructure.Notifications;
 using Nosu.Modules.Identity.Infrastructure.Persistence;
 using Nosu.Modules.Identity.Infrastructure.Persistence.Repositories;
 using Nosu.Modules.Identity.Infrastructure.Security;
@@ -28,6 +29,32 @@ public static class DependencyInjection
 
         services.Configure<PasswordHashingOptions>(
             configuration.GetSection(PasswordHashingOptions.SectionName));
+
+        services.Configure<EmailOptions>(options =>
+        {
+            configuration.GetSection(EmailOptions.SectionName).Bind(options);
+            var frontendBaseUrl = configuration["Auth:FrontendBaseUrl"];
+            if (!string.IsNullOrWhiteSpace(frontendBaseUrl))
+            {
+                options.FrontendBaseUrl = frontendBaseUrl;
+            }
+        });
+
+        services.AddHttpClient(ResendPasswordResetEmailSender.HttpClientName, (sp, client) =>
+        {
+            var emailOptions = sp.GetRequiredService<IOptions<EmailOptions>>().Value;
+            var baseUrl = string.IsNullOrWhiteSpace(emailOptions.ResendBaseUrl)
+                ? "https://api.resend.com"
+                : emailOptions.ResendBaseUrl;
+            client.BaseAddress = new Uri(baseUrl);
+        }).AddStandardResilienceHandler(options =>
+        {
+            options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(5);
+            options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+            options.Retry.MaxRetryAttempts = 2;
+            options.Retry.UseJitter = true;
+            options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
+        });
 
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
@@ -78,6 +105,8 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IUserSessionRepository, UserSessionRepository>();
         services.AddScoped<IRefreshTokenConsumer, RefreshTokenConsumer>();
+        services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+        services.AddScoped<IPasswordResetEmailSender, ResendPasswordResetEmailSender>();
         services.AddScoped<ISecurityEventRepository, SecurityEventRepository>();
         services.AddScoped<ICurrentUserReader, CurrentUserReader>();
         services.AddScoped<IMenuReader, MenuReader>();

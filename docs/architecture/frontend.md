@@ -72,6 +72,8 @@ apps/app/
 
 ## Comunicação com a API
 
-- Web: a Vercel faz **rewrite** de `/api/*` para o Cloud Run, tornando a API _same-origin_ (cookies first-party, sem CORS complexo). Ver `security.md`.
+- Web (produção): a Vercel faz **rewrite** de `/api/:path*` para o Cloud Run e publica cabeçalhos de segurança (`Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`), tornando a API _same-origin_ (cookies first-party, sem CORS complexo). Ver `security.md`.
+- Web (desenvolvimento local): `metro.config.js` faz proxy de `/api/*` para a API local (`http://localhost:5189`), reproduzindo o mesmo comportamento _same-origin_ da produção com `credentials: 'include'` e cabeçalho anti-CSRF `X-Nosu-Client: web`.
+- Renovação silenciosa: `@nosu/api-client` + coordenador de sessão usam _single-flight_ por aba e `navigator.locks` entre abas (evitando falso positivo de reuso de refresh token) e `BroadcastChannel` apenas para sinalizar encerramento de sessão (`queryClient.clear()` + limpeza da store).
 - Nativo: chama a URL da API diretamente com `Authorization: Bearer`.
-- URL base via variável `EXPO_PUBLIC_API_URL`.
+- URL base via variável `EXPO_PUBLIC_API_URL` (vazia na web _same-origin_).

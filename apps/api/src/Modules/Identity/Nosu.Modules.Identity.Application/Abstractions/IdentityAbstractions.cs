@@ -1,5 +1,6 @@
 using System.Net;
 using Nosu.Modules.Identity.Domain.Authorization;
+using Nosu.Modules.Identity.Domain.PasswordReset;
 using Nosu.Modules.Identity.Domain.SecurityEvents;
 using Nosu.Modules.Identity.Domain.Sessions;
 using Nosu.Modules.Identity.Domain.Users;
@@ -99,6 +100,11 @@ public interface IIdentityUserService
         string currentPassword,
         string newPassword,
         CancellationToken cancellationToken = default);
+
+    Task<Result> ResetPasswordAsync(
+        User user,
+        string newPassword,
+        CancellationToken cancellationToken = default);
 }
 
 public interface IRoleRepository
@@ -130,10 +136,49 @@ public interface IUserSessionRepository
         DateTimeOffset utcNow,
         CancellationToken cancellationToken = default);
 
+    Task<int> RevokeAllSessionsAsync(
+        UserId userId,
+        SessionRevocationReason reason,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken = default);
+
     Task RevokeSessionAsync(
         UserSessionId sessionId,
         SessionRevocationReason reason,
         DateTimeOffset utcNow,
+        CancellationToken cancellationToken = default);
+}
+
+public sealed record PasswordResetTokenLookup(
+    PasswordResetToken Token,
+    User User);
+
+public interface IPasswordResetTokenRepository
+{
+    void Add(PasswordResetToken token);
+
+    Task<PasswordResetTokenLookup?> FindByTokenHashAsync(
+        byte[] tokenHash,
+        CancellationToken cancellationToken = default);
+
+    Task RevokeAllPendingAsync(
+        UserId userId,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken = default);
+
+    Task<bool> TryConsumeAsync(
+        PasswordResetTokenId tokenId,
+        DateTimeOffset utcNow,
+        CancellationToken cancellationToken = default);
+}
+
+public interface IPasswordResetEmailSender
+{
+    Task SendPasswordResetAsync(
+        string recipientEmail,
+        string displayName,
+        string rawResetToken,
+        DateTimeOffset expiresAt,
         CancellationToken cancellationToken = default);
 }
 

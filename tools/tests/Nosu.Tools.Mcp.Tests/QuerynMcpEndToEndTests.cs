@@ -223,7 +223,7 @@ public sealed class QuerynMcpEndToEndTests
         firstSet.GetProperty("rowCount").GetInt32().ShouldBe(1);
 
         var firstRow = firstSet.GetProperty("rows")[0];
-        firstRow.GetProperty("db_name").GetString().ShouldBe("neondb");
+        firstRow.GetProperty("db_name").GetString().ShouldBe("nosudb");
         firstRow.GetProperty("db_user").GetString().ShouldBe("neondb_owner");
         firstRow.GetProperty("e2e_probe").GetInt32().ShouldBe(42);
     }
@@ -268,7 +268,7 @@ public sealed class QuerynMcpEndToEndTests
             .GetProperty("rows")[0]
             .GetProperty("db_name")
             .GetString()
-            .ShouldBe("neondb");
+            .ShouldBe("nosudb");
 
         var adminResult = await client.CallToolAsync(
             "Queryn",
